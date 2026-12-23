@@ -6,6 +6,8 @@
 
 > 设计核心：**梦核本身不加不减任何属性，只施加七重诅咒。** 玩家可以用最多三件赐福压制三项诅咒，或换取属性/功能，其余诅咒继续生效。
 
+> **0.8.25**：梦魇之颅（`ashen_nightmare`）由原版僵尸占位模型替换为 GeckoLib「寄生体 Parasitic Pod v2」模型：128×128 贴图、51 根骨骼 / 294 个立方体，并接入 `idle` / `walk` / `attack` 三套动画（站立呼吸、八足行走、攻击飞扑）。其它梦魇变体模型不变，梦魇之眸保持 0.8.24-fix 的 Y 轴 -0.3 格偏移。
+>
 > **0.8.24-fix**：修复移除梦魇之核后赐福槽不消失的问题：在 Curios 界面卸下梦核或使用余烬之刃剥离时，3 个赐福槽会立即收起并把赐福退回背包；重新装备梦核后重新展开 3 个槽位。槽位数据仍保留 3 个基础槽，收起通过运行时临时修饰实现，因此死亡/重进不会丢失赐福。同时将梦魇之眸的 GeckoLib 模型整体下移 0.3 格，使其贴合 0.8×0.8 的碰撞箱。
 >
 > **0.8.24**：修复开启 `keepInventory`（死亡不掉落）后重生时赐福被卸下的问题。根因是 `PlayerList.respawn` 先移除旧玩家并使 Curios 能力失效，`PlayerEvent.Clone` 期间已无法读取旧饰品栏，死亡快照为空；Curios 重建新玩家饰品栏时又会把暂时无法装备的赐福放进无效队列。现在改为在 `LivingDeathEvent`（能力仍有效、死亡掉落尚未处理）记录梦核与赐福快照，并且只对 keepInventory 死亡在重生后恢复；恢复会逐个 tick 重试，直到赐福回到赐福槽。关闭 keepInventory 时不恢复，赐福仍按 Curios 掉落规则掉落。
@@ -41,14 +43,14 @@
 | Minecraft | 1.20.1 |
 | Forge | 47.4.9（建议 47.4.x） |
 | Curios | 5.14.1+1.20.1（必需） |
-| GeckoLib | 4.8.3+1.20.1（必需，梦魇之眸模型与动画） |
+| GeckoLib | 4.8.3+1.20.1（必需，梦魇之眸 / 梦魇之颅模型与动画） |
 | JEI | 15.20.0+1.20.1（可选，工坊配方查看） |
 | KubeJS | 2001.6.5+（可选，配方联动；需 Architectury/Rhino） |
 | Java | 17 |
 
 ## 安装
 
-1. 将 `nightmare_core-1.20.1-0.8.24-fix.jar` 放入整合包的 `mods/`。
+1. 将 `nightmare_core-1.20.1-0.8.25.jar` 放入整合包的 `mods/`。
 2. 确保 `curios-forge-5.14.1+1.20.1.jar` 或更高兼容版本也在 `mods/`。
 3. 确保 `geckolib-forge-1.20.1-4.8.3.jar` 或更高兼容版本也在 `mods/`。
 4. 可选：安装 JEI 15.20.0+ 以查看梦魇工坊配方。
@@ -292,7 +294,7 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 | 实体 ID | 名称 | 机制 | 生成权重 | 当前模型 |
 | --- | --- | --- | ---: | --- |
 | `rift_nightmare` | 梦魇之眸 | 距离 >4 格时发射慢速无重力弹射物，近距离近战 | 30% | GeckoLib「梦魇之眸」模型 |
-| `ashen_nightmare` | 梦魇之颅 | 近战，基础生命 ×1.6，伤害 ×0.7 | 25% | 原版僵尸（占位） |
+| `ashen_nightmare` | 梦魇之颅 | 近战，基础生命 ×1.6，伤害 ×0.7 | 25% | GeckoLib「寄生体 Parasitic Pod v2」模型 |
 | `vigil_nightmare` | 梦魇之影 | 近战，移速 ×1.5；无附魔武器伤害 -40% | 20% | 原版僵尸（占位） |
 | `hollow_nightmare` | 梦魇之手 | 近战，攻击附加中毒或凋灵 | 20% | 原版僵尸（占位） |
 | `tidal_nightmare` | 梦魇之心 | 无法移动；存活时 16 格内其他梦魇免疫伤害 | 5% | 原版僵尸（占位） |
@@ -355,9 +357,23 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
   - `bite`：近战啃咬攻击
   - `move`：移动与待机循环
 - 原始 `riven_eyeball.animation.json` 使用完整键名，已统一规范为 GeckoLib 控制器使用的短名 `glare` / `bite` / `move`。
-- 使用 GeckoLib 4.8.3 驱动；其余四种梦魇仍使用僵尸模型占位。
+- 使用 GeckoLib 4.8.3 驱动；其余三种梦魇仍使用僵尸模型占位。
 - 近距离时梦魇之眸改用近战 AI，并触发 `bite`；距离较远时触发 `glare` 并发射弹射物。
 - 0.8.10 已重新复制模型、纹理和动画资源，并通过 GeckoLib `GeoModel` + `GeoEntityRenderer` 加载。
+
+**梦魇之颅**（`ashen_nightmare`）使用「寄生体 Parasitic Pod v2」模型（0.8.25 起）：
+
+- 模型：`assets/nightmare_core/geo/nightmare_skull.geo.json`（源文件 `parasitic_pod_v2.geo.json`，51 根骨骼 / 294 个立方体）
+- 纹理：`assets/nightmare_core/textures/entity/nightmare_skull.png`（128×128，源文件 `parasitic_pod.png`）
+- 动画：`assets/nightmare_core/animations/nightmare_skull.animation.json`（源文件 `parasitic_pod_v2.animation.json`）
+- 模型类：`NightmareSkullGeoModel`；渲染器：`NightmareSkullGeoRenderer`
+- 动画：
+  - `idle`：站立呼吸、血口脉动与骨刺蠕动（2.4 秒循环）
+  - `walk`：八足交替行走（0.8 秒循环）；实体移动时由 `state.isMoving()` 自动切换
+  - `attack`：飞扑普通攻击（1.0 秒，单次）；`doHurtTarget` 命中时通过 `skull_attack` 触发
+- 原始动画键名 `animation.parasitic_pod.idle` / `.walk` / `.attack` 已统一改为 GeckoLib 控制器使用的短名 `idle` / `walk` / `attack`。
+- 预览图：`design/nightmare_skull_preview.png`（Blockbench 导出的 7 视图与动画帧自检图）。
+- 其余三种梦魇（梦魇之影、梦魇之手、梦魇之心）仍使用僵尸模型占位。
 
 ### 撕咬时序与飞行
 
@@ -597,12 +613,12 @@ $env:JAVA_HOME = 'D:\java\java17'
 .\gradlew.bat build
 ```
 
-产物：`build/libs/nightmare_core-1.20.1-0.8.24-fix.jar`。
+产物：`build/libs/nightmare_core-1.20.1-0.8.25.jar`。
 
 仓库中的 `dist/` 已放置构建完成的 jar 和 `SHA256SUMS.txt`，可以直接分发：
 
 ```
-3a9d1ba1ab042a313d0a80bbf108b8fe60270da0e84f841bb996dac03b8148f9  nightmare_core-1.20.1-0.8.24-fix.jar
+b4d9300b5a563cb12da696937970666bae304475d8e33e8bf4afa6453862faba  nightmare_core-1.20.1-0.8.25.jar
 ```
 
 `libs/curios-forge-5.14.1+1.20.1.jar`、`libs/geckolib-forge-1.20.1-4.8.3.jar`、`libs/jei-1.20.1-forge-15.20.0.130.jar`、`libs/kubejs-forge-2001.6.5-build.16.jar` 和 `libs/rhino-forge-2001.2.3-build.10.jar` 仅作为本地编译/测试依赖，不会被放进模组 jar，也不会随模组分发。Curios、GeckoLib 为硬前置；JEI 与 KubeJS 为可选前置。
@@ -666,6 +682,8 @@ $env:JAVA_HOME = 'D:\java\java17'
 - **0.8.24-fix 重进检查**：`writeTag → readTag` 后无梦核时由登录恢复收起为 0 槽（临时收起修饰不入存档）；重新装备梦核后恢复 3 槽。
 - **0.8.24-fix 旧修饰清理**：旧 +3 永久修饰在无梦核时收起为 0 槽，有梦核时清理后保持 3 槽。
 - **0.8.24-fix 模型下移**：梦魇之眸 GeckoLib 渲染在 `preRender` 中沿 Y 轴平移 `-0.3` 格，编译与服务端加载通过。
+- **0.8.25 梦魇之颅模型**：`nightmare_skull.geo.json` 解析为 51 根骨骼 / 294 个立方体，贴图 128×128 与几何描述一致；动画文件包含 `idle`（2.4 秒）/ `walk`（0.8 秒）/ `attack`（1.0 秒）且引用的骨骼全部存在；`ClientEvents` 将 `ashen_nightmare` 注册到 `NightmareSkullGeoRenderer`，服务端加载 `Done`、无资源报错。
+- 0.8.25 打包上述内容；服务器正常加载，无数据包解析错误。
 - 0.8.24-fix 打包上述内容；服务器正常加载，无数据包解析错误。
 - 0.8.24 打包上述内容；服务器正常加载，无数据包解析错误。
 - 0.8.23 打包了上述内容；服务器正常加载，无数据包解析错误。
@@ -697,7 +715,7 @@ $env:JAVA_HOME = 'D:\java\java17'
 - `灰烬余烬 / 潮汐之泪 / 裂隙碎片 / 守夜之眼 / 空壳残片`：五种梦魇专属材料图标。
 - `余烬王冠 / 潮汐吊坠 / 裂隙之瞳 / 守夜提灯 / 空壳护符`：五件基础属性/功能赐福图标。
 - `深渊王冠 / 虚空护手 / 命运骰子`：三件强力数值/机制赐福图标。
-- `梦魇`：梦魇之眸使用 GeckoLib 模型，其余四种暂时使用原版僵尸模型，后续可分别替换。
+- `梦魇`：梦魇之眸与梦魇之颅使用 GeckoLib 模型，其余三种暂时使用原版僵尸模型，后续可分别替换。
 - `精神失常`：状态效果图标位于 `assets/nightmare_core/textures/mob_effect/insanity.png`。
 
 四张原始图在 `design/source/` 中保留；空槽图标为适配 Curios 深色界面做了轻微提亮，其余物品图标由 `tools/generate_assets.py` 生成。重新生成：
@@ -716,9 +734,9 @@ python tools/generate_data.py
 - 取核心后赐福不会被 Curios 销毁；tick 检查会把它们退回背包。建议在安全位置使用余烬之刃。
 - 同种赐福不可重复；通过命令强行放入的重复项会在最多 1 秒内被服务器退回。
 - 生存模式无法通过 Curios 界面取下核心；创造模式保留管理员取下途径。
-- 睡眠梦魇使用五种独立自定义实体类型；梦魇之眸使用 GeckoLib 模型，其余四种暂时套用原版僵尸模型，其他模组对僵尸的强化/削弱可能同时生效。
+- 睡眠梦魇使用五种独立自定义实体类型；梦魇之眸与梦魇之颅使用 GeckoLib 模型，其余三种暂时套用原版僵尸模型，其他模组对僵尸的强化/削弱可能同时生效。
 - 梦魇默认属性与原版僵尸一致，并全部可在配置中修改；旧的 200 生命/12-18 伤害/0.8 格每秒不再是默认值。
-- 梦魇之眸使用 GeckoLib 自定义模型与动画，其余四种仍为僵尸占位模型。
+- 梦魇之眸与梦魇之颅使用 GeckoLib 自定义模型与动画，其余三种仍为僵尸占位模型。
 - 梦魇刷怪蛋支持五种实体，可在创造物品栏或 `/give` 中获取。
 - 七重诅咒与三赐福槽的取舍是刻意设计的；祝福袋只给随机一级饰品，不保证能拿到想压制的诅咒对应件。
 - 生命回复上限按当前最大生命值计算；梦核不再改变最大生命值，0 级上限为基础 20 的 10%（2 点），余烬心室是主要解法。

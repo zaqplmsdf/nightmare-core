@@ -206,6 +206,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         }
 
         boolean hit = super.doHurtTarget(target);
+        if (hit && isSkull() && !this.level().isClientSide) {
+            this.triggerAnim("attack", "skull_attack");
+        }
         if (hit && isHand() && target instanceof LivingEntity living) {
             var effect = this.getRandom().nextBoolean() ? MobEffects.POISON : MobEffects.WITHER;
             living.addEffect(new MobEffectInstance(effect, Config.HAND_EFFECT_DURATION_TICKS.get(), 0));
@@ -296,12 +299,21 @@ public class NightmareEntity extends Zombie implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "movement", 5,
-                state -> state.setAndContinue(RawAnimation.begin().thenLoop("move"))));
+        controllers.add(new AnimationController<>(this, "movement", 5, state -> {
+            if (isSkull()) {
+                // Parasitic Pod model: breathing idle while standing, eight-leg
+                // walk cycle while moving.
+                return state.setAndContinue(state.isMoving()
+                        ? RawAnimation.begin().thenLoop("walk")
+                        : RawAnimation.begin().thenLoop("idle"));
+            }
+            return state.setAndContinue(RawAnimation.begin().thenLoop("move"));
+        }));
         controllers.add(new AnimationController<>(this, "attack", 0,
                 state -> PlayState.STOP)
                 .triggerableAnim("glare", RawAnimation.begin().thenPlay("glare"))
-                .triggerableAnim("bite", RawAnimation.begin().thenPlay("bite")));
+                .triggerableAnim("bite", RawAnimation.begin().thenPlay("bite"))
+                .triggerableAnim("skull_attack", RawAnimation.begin().thenPlay("attack")));
     }
 
     @Override
