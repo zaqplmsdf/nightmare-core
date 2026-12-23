@@ -276,5 +276,14 @@
   "tooltip.nightmare_core.special_blessing.thorn_bracer": "Thorns coil around your wrist and your foes.",
   "item.nightmare_core.nightmare_matter": "Nightmare Matter",
   "tooltip.nightmare_core.material.nightmare_matter": "Nine fragments compressed into a fuel worth 10 fragments in the Nightmare Forge.",
-  "message.nightmare_core.blessing.requires_core": "Equip the Nightmare Core before using blessings."
+  "message.nightmare_core.blessing.requires_core": "Equip the Nightmare Core before using blessings.",
+  "nightmare_core.config.nightmares.eye.attack_interval": "Attack Interval (ticks)",
+  "nightmare_core.config.nightmares.skull.attack_interval": "Attack Interval (ticks)",
+  "nightmare_core.config.nightmares.shadow.attack_interval": "Attack Interval (ticks)",
+  "nightmare_core.config.nightmares.heart.attack_interval": "Attack Interval (ticks)",
+  "nightmare_core.config.nightmares.hand.attack_interval": "Attack Interval (ticks)",
+  "subtitles.nightmare_core.nightmare_skull_idle": "Nightmare Skull murmurs",
+  "subtitles.nightmare_core.nightmare_skull_attack": "Nightmare Skull attacks",
+  "subtitles.nightmare_core.nightmare_skull_hurt": "Nightmare Skull hurts",
+  "subtitles.nightmare_core.nightmare_skull_death": "Nightmare Skull dies"
 }

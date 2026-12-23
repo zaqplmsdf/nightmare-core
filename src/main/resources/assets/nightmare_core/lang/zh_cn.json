@@ -276,5 +276,14 @@
   "tooltip.nightmare_core.special_blessing.thorn_bracer": "荆棘缠上手腕，也缠上敌人。",
   "item.nightmare_core.nightmare_matter": "梦魇质",
   "tooltip.nightmare_core.material.nightmare_matter": "九个梦魇碎片压缩而成；在梦魇工坊中可提供 10 点碎片燃料。",
-  "message.nightmare_core.blessing.requires_core": "需要先装备梦魇之核才能装备赐福。"
+  "message.nightmare_core.blessing.requires_core": "需要先装备梦魇之核才能装备赐福。",
+  "nightmare_core.config.nightmares.eye.attack_interval": "攻击间隔（tick）",
+  "nightmare_core.config.nightmares.skull.attack_interval": "攻击间隔（tick）",
+  "nightmare_core.config.nightmares.shadow.attack_interval": "攻击间隔（tick）",
+  "nightmare_core.config.nightmares.heart.attack_interval": "攻击间隔（tick）",
+  "nightmare_core.config.nightmares.hand.attack_interval": "攻击间隔（tick）",
+  "subtitles.nightmare_core.nightmare_skull_idle": "梦魇之颅：低鸣",
+  "subtitles.nightmare_core.nightmare_skull_attack": "梦魇之颅：攻击",
+  "subtitles.nightmare_core.nightmare_skull_hurt": "梦魇之颅：受击",
+  "subtitles.nightmare_core.nightmare_skull_death": "梦魇之颅：死亡"
 }

@@ -6,6 +6,8 @@
 
 > 设计核心：**梦核本身不加不减任何属性，只施加七重诅咒。** 玩家可以用最多三件赐福压制三项诅咒，或换取属性/功能，其余诅咒继续生效。
 
+> **0.8.26**：梦魇之颅改为重击型近战：简单/普通/困难攻击伤害 2.1 → **4.2**，两次近战攻击的最短间隔 20 tick → **40 tick**（每 2 秒一击，DPS 与原来持平）；所有梦魇变体新增 `attackIntervalTicks` 配置（梦魇之颅 40，其余 20）。替换梦魇之颅音效：待机/环境音使用「待机」，攻击使用「攻击」，受击与死亡复用攻击音效，不再使用原版僵尸音效。
+>
 > **0.8.25**：梦魇之颅（`ashen_nightmare`）由原版僵尸占位模型替换为 GeckoLib「寄生体 Parasitic Pod v2」模型：128×128 贴图、51 根骨骼 / 294 个立方体，并接入 `idle` / `walk` / `attack` 三套动画（站立呼吸、八足行走、攻击飞扑）。其它梦魇变体模型不变，梦魇之眸保持 0.8.24-fix 的 Y 轴 -0.3 格偏移。
 >
 > **0.8.24-fix**：修复移除梦魇之核后赐福槽不消失的问题：在 Curios 界面卸下梦核或使用余烬之刃剥离时，3 个赐福槽会立即收起并把赐福退回背包；重新装备梦核后重新展开 3 个槽位。槽位数据仍保留 3 个基础槽，收起通过运行时临时修饰实现，因此死亡/重进不会丢失赐福。同时将梦魇之眸的 GeckoLib 模型整体下移 0.3 格，使其贴合 0.8×0.8 的碰撞箱。
@@ -50,7 +52,7 @@
 
 ## 安装
 
-1. 将 `nightmare_core-1.20.1-0.8.25.jar` 放入整合包的 `mods/`。
+1. 将 `nightmare_core-1.20.1-0.8.26.jar` 放入整合包的 `mods/`。
 2. 确保 `curios-forge-5.14.1+1.20.1.jar` 或更高兼容版本也在 `mods/`。
 3. 确保 `geckolib-forge-1.20.1-4.8.3.jar` 或更高兼容版本也在 `mods/`。
 4. 可选：安装 JEI 15.20.0+ 以查看梦魇工坊配方。
@@ -294,7 +296,7 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 | 实体 ID | 名称 | 机制 | 生成权重 | 当前模型 |
 | --- | --- | --- | ---: | --- |
 | `rift_nightmare` | 梦魇之眸 | 距离 >4 格时发射慢速无重力弹射物，近距离近战 | 30% | GeckoLib「梦魇之眸」模型 |
-| `ashen_nightmare` | 梦魇之颅 | 近战，基础生命 ×1.6，伤害 ×0.7 | 25% | GeckoLib「寄生体 Parasitic Pod v2」模型 |
+| `ashen_nightmare` | 梦魇之颅 | 近战重击，基础生命 ×1.6，伤害 ×1.4，每 2 秒一击 | 25% | GeckoLib「寄生体 Parasitic Pod v2」模型 |
 | `vigil_nightmare` | 梦魇之影 | 近战，移速 ×1.5；无附魔武器伤害 -40% | 20% | 原版僵尸（占位） |
 | `hollow_nightmare` | 梦魇之手 | 近战，攻击附加中毒或凋灵 | 20% | 原版僵尸（占位） |
 | `tidal_nightmare` | 梦魇之心 | 无法移动；存活时 16 格内其他梦魇免疫伤害 | 5% | 原版僵尸（占位） |
@@ -403,6 +405,18 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 
 - 原始素材为 `凝视攻击.mp3`、`啃咬攻击.mp3`、`受击.mp3`、`死亡.mp3`、`待机.mp3`，已转为单声道 OGG Vorbis。
 - 音效字幕位于 `zh_cn.json` / `en_us.json` 的 `subtitles.nightmare_core.*`。
+
+### 梦魇之颅音效
+
+| 音效事件 | 文件 | 触发 |
+| --- | --- | --- |
+| `nightmare_skull_idle` | `sounds/nightmare_skull_idle.ogg` | 待机环境音 |
+| `nightmare_skull_attack` | `sounds/nightmare_skull_attack.ogg` | 近战攻击命中 |
+| `nightmare_skull_hurt` | 复用 `nightmare_skull_attack.ogg` | 受击 |
+| `nightmare_skull_death` | 复用 `nightmare_skull_attack.ogg` | 死亡 |
+
+- 原始素材为 `待机.mp3`（待机）与 `攻击.mp3`（攻击），均为 3.02 秒、48 kHz 立体声；已转为 44.1 kHz 单声道 OGG Vorbis（96 kbps）。
+- 梦魇之颅不再使用原版僵尸的音效；攻击音效与 `skull_attack` 飞扑动画在同一 tick 触发。
 
 ### 名称与村民
 
@@ -531,15 +545,15 @@ ServerEvents.recipes(event => {
 
 每个梦魇在 `[nightmares.<id>]` 下有独立配置：
 
-| 段 | 生命 | 伤害（简单/普通/困难） | 移速 | 跟随 | 护甲 | 权重 | 阳光伤害 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `nightmares.eye` | 20 | 3 / 3 / 3 | 0.23 | 35 | 2 | 30 | 30% |
-| `nightmares.skull` | 32 | 2.1 / 2.1 / 2.1 | 0.23 | 35 | 2 | 25 | 30% |
-| `nightmares.shadow` | 20 | 3 / 3 / 3 | 0.345 | 35 | 2 | 20 | 30% |
-| `nightmares.heart` | 20 | 3 / 3 / 3 | 0.0 | 35 | 2 | 5 | 30% |
-| `nightmares.hand` | 20 | 3 / 3 / 3 | 0.23 | 35 | 2 | 20 | 30% |
+| 段 | 生命 | 伤害（简单/普通/困难） | 攻击间隔 | 移速 | 跟随 | 护甲 | 权重 | 阳光伤害 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `nightmares.eye` | 20 | 3 / 3 / 3 | 20 | 0.23 | 35 | 2 | 30 | 30% |
+| `nightmares.skull` | 32 | 4.2 / 4.2 / 4.2 | 40 | 0.23 | 35 | 2 | 25 | 30% |
+| `nightmares.shadow` | 20 | 3 / 3 / 3 | 20 | 0.345 | 35 | 2 | 20 | 30% |
+| `nightmares.heart` | 20 | 3 / 3 / 3 | 20 | 0.0 | 35 | 2 | 5 | 30% |
+| `nightmares.hand` | 20 | 3 / 3 / 3 | 20 | 0.23 | 35 | 2 | 20 | 30% |
 
-每个变体共用字段：`health`、`attackDamageEasy`、`attackDamageNormal`、`attackDamageHard`、`movementSpeed`、`followRange`、`armor`、`spawnWeight`、`sunlightDamagePercent`。
+每个变体共用字段：`health`、`attackDamageEasy`、`attackDamageNormal`、`attackDamageHard`、`attackIntervalTicks`（两次近战攻击最短间隔，20 tick = 1 秒）、`movementSpeed`、`followRange`、`armor`、`spawnWeight`、`sunlightDamagePercent`。
 
 额外机制配置：
 
@@ -613,12 +627,12 @@ $env:JAVA_HOME = 'D:\java\java17'
 .\gradlew.bat build
 ```
 
-产物：`build/libs/nightmare_core-1.20.1-0.8.25.jar`。
+产物：`build/libs/nightmare_core-1.20.1-0.8.26.jar`。
 
 仓库中的 `dist/` 已放置构建完成的 jar 和 `SHA256SUMS.txt`，可以直接分发：
 
 ```
-b4d9300b5a563cb12da696937970666bae304475d8e33e8bf4afa6453862faba  nightmare_core-1.20.1-0.8.25.jar
+f5f65bcf55d61dbba6b53e5484a2ef742b99095d909f97c639ecd74414ac0708  nightmare_core-1.20.1-0.8.26.jar
 ```
 
 `libs/curios-forge-5.14.1+1.20.1.jar`、`libs/geckolib-forge-1.20.1-4.8.3.jar`、`libs/jei-1.20.1-forge-15.20.0.130.jar`、`libs/kubejs-forge-2001.6.5-build.16.jar` 和 `libs/rhino-forge-2001.2.3-build.10.jar` 仅作为本地编译/测试依赖，不会被放进模组 jar，也不会随模组分发。Curios、GeckoLib 为硬前置；JEI 与 KubeJS 为可选前置。
@@ -683,6 +697,9 @@ b4d9300b5a563cb12da696937970666bae304475d8e33e8bf4afa6453862faba  nightmare_core
 - **0.8.24-fix 旧修饰清理**：旧 +3 永久修饰在无梦核时收起为 0 槽，有梦核时清理后保持 3 槽。
 - **0.8.24-fix 模型下移**：梦魇之眸 GeckoLib 渲染在 `preRender` 中沿 Y 轴平移 `-0.3` 格，编译与服务端加载通过。
 - **0.8.25 梦魇之颅模型**：`nightmare_skull.geo.json` 解析为 51 根骨骼 / 294 个立方体，贴图 128×128 与几何描述一致；动画文件包含 `idle`（2.4 秒）/ `walk`（0.8 秒）/ `attack`（1.0 秒）且引用的骨骼全部存在；`ClientEvents` 将 `ashen_nightmare` 注册到 `NightmareSkullGeoRenderer`，服务端加载 `Done`、无资源报错。
+- **0.8.26 重击数值**：服务端实测 `Config.SKULL` 默认 easy/normal/hard = `4.2 / 4.2 / 4.2`、`attackIntervalTicks = 40`，其余变体为 `20`；实际创建 `ashen_nightmare` 得到 `interval=40 normalDamage=4.2 maxHealth=32.0` 并成功生成。`NightmareAttackGoal` 替换原版 `ZombieAttackGoal`，攻击冷却读取各自变体的 `attackIntervalTicks`。
+- **0.8.26 梦魇之颅音效**：`nightmare_skull_idle` / `nightmare_skull_attack` / `nightmare_skull_hurt` / `nightmare_skull_death` 四个声音事件注册成功；`待机.mp3`、`攻击.mp3` 已转为 44.1 kHz 单声道 OGG Vorbis（96 kbps，各 3.02 秒）；受击与死亡复用攻击音效文件。
+- 0.8.26 打包上述内容；服务器正常加载，无数据包解析错误。
 - 0.8.25 打包上述内容；服务器正常加载，无数据包解析错误。
 - 0.8.24-fix 打包上述内容；服务器正常加载，无数据包解析错误。
 - 0.8.24 打包上述内容；服务器正常加载，无数据包解析错误。

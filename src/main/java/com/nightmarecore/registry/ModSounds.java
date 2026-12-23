@@ -18,6 +18,10 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> NIGHTMARE_EYE_HURT = register("nightmare_eye_hurt");
     public static final RegistryObject<SoundEvent> NIGHTMARE_EYE_DEATH = register("nightmare_eye_death");
     public static final RegistryObject<SoundEvent> NIGHTMARE_EYE_IDLE = register("nightmare_eye_idle");
+    public static final RegistryObject<SoundEvent> NIGHTMARE_SKULL_IDLE = register("nightmare_skull_idle");
+    public static final RegistryObject<SoundEvent> NIGHTMARE_SKULL_ATTACK = register("nightmare_skull_attack");
+    public static final RegistryObject<SoundEvent> NIGHTMARE_SKULL_HURT = register("nightmare_skull_hurt");
+    public static final RegistryObject<SoundEvent> NIGHTMARE_SKULL_DEATH = register("nightmare_skull_death");
 
     private static RegistryObject<SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(

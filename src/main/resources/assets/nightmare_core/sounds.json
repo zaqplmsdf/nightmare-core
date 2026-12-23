@@ -43,5 +43,41 @@
         "stream": false
       }
     ]
+  },
+  "nightmare_skull_idle": {
+    "subtitle": "subtitles.nightmare_core.nightmare_skull_idle",
+    "sounds": [
+      {
+        "name": "nightmare_core:nightmare_skull_idle",
+        "stream": false
+      }
+    ]
+  },
+  "nightmare_skull_attack": {
+    "subtitle": "subtitles.nightmare_core.nightmare_skull_attack",
+    "sounds": [
+      {
+        "name": "nightmare_core:nightmare_skull_attack",
+        "stream": false
+      }
+    ]
+  },
+  "nightmare_skull_hurt": {
+    "subtitle": "subtitles.nightmare_core.nightmare_skull_hurt",
+    "sounds": [
+      {
+        "name": "nightmare_core:nightmare_skull_attack",
+        "stream": false
+      }
+    ]
+  },
+  "nightmare_skull_death": {
+    "subtitle": "subtitles.nightmare_core.nightmare_skull_death",
+    "sounds": [
+      {
+        "name": "nightmare_core:nightmare_skull_attack",
+        "stream": false
+      }
+    ]
   }
 }

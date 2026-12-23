@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.AbstractVillager;
@@ -85,6 +86,21 @@ public class NightmareEntity extends Zombie implements GeoEntity {
             this.setNoGravity(true);
             this.navigation = new FlyingPathNavigation(this, level);
         }
+    }
+
+    /**
+     * Replaces the vanilla zombie attack goal with one whose cooldown comes
+     * from the variant's attackIntervalTicks config (Skull defaults to 40).
+     */
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.removeAllGoals(goal -> goal instanceof ZombieAttackGoal);
+        this.goalSelector.addGoal(2, new NightmareAttackGoal(this, 1.0D, false));
+    }
+
+    public int attackIntervalTicks() {
+        return Math.max(1, stats().attackIntervalTicks().get());
     }
 
     public Config.VariantStats stats() {
@@ -208,6 +224,8 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         boolean hit = super.doHurtTarget(target);
         if (hit && isSkull() && !this.level().isClientSide) {
             this.triggerAnim("attack", "skull_attack");
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    ModSounds.NIGHTMARE_SKULL_ATTACK.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
         }
         if (hit && isHand() && target instanceof LivingEntity living) {
             var effect = this.getRandom().nextBoolean() ? MobEffects.POISON : MobEffects.WITHER;
@@ -284,17 +302,35 @@ public class NightmareEntity extends Zombie implements GeoEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return isEye() ? ModSounds.NIGHTMARE_EYE_IDLE.get() : super.getAmbientSound();
+        if (isEye()) {
+            return ModSounds.NIGHTMARE_EYE_IDLE.get();
+        }
+        if (isSkull()) {
+            return ModSounds.NIGHTMARE_SKULL_IDLE.get();
+        }
+        return super.getAmbientSound();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return isEye() ? ModSounds.NIGHTMARE_EYE_HURT.get() : super.getHurtSound(source);
+        if (isEye()) {
+            return ModSounds.NIGHTMARE_EYE_HURT.get();
+        }
+        if (isSkull()) {
+            return ModSounds.NIGHTMARE_SKULL_HURT.get();
+        }
+        return super.getHurtSound(source);
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return isEye() ? ModSounds.NIGHTMARE_EYE_DEATH.get() : super.getDeathSound();
+        if (isEye()) {
+            return ModSounds.NIGHTMARE_EYE_DEATH.get();
+        }
+        if (isSkull()) {
+            return ModSounds.NIGHTMARE_SKULL_DEATH.get();
+        }
+        return super.getDeathSound();
     }
 
     @Override

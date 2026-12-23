@@ -172,15 +172,15 @@ public final class Config {
                 .defineInRange("moonFavoredMultiplier", 5.0D, 1.0D, 20.0D);
 
         EYE = defineVariant(builder, "eye", "梦魇之眸",
-                20.0D, 3.0D, 3.0D, 3.0D, 0.23D, 35.0D, 2.0D, 30, 30.0D);
+                20.0D, 3.0D, 3.0D, 3.0D, 0.23D, 35.0D, 2.0D, 30, 30.0D, 20);
         SKULL = defineVariant(builder, "skull", "梦魇之颅",
-                32.0D, 2.1D, 2.1D, 2.1D, 0.23D, 35.0D, 2.0D, 25, 30.0D);
+                32.0D, 4.2D, 4.2D, 4.2D, 0.23D, 35.0D, 2.0D, 25, 30.0D, 40);
         SHADOW = defineVariant(builder, "shadow", "梦魇之影",
-                20.0D, 3.0D, 3.0D, 3.0D, 0.345D, 35.0D, 2.0D, 20, 30.0D);
+                20.0D, 3.0D, 3.0D, 3.0D, 0.345D, 35.0D, 2.0D, 20, 30.0D, 20);
         HEART = defineVariant(builder, "heart", "梦魇之心",
-                20.0D, 3.0D, 3.0D, 3.0D, 0.0D, 35.0D, 2.0D, 5, 30.0D);
+                20.0D, 3.0D, 3.0D, 3.0D, 0.0D, 35.0D, 2.0D, 5, 30.0D, 20);
         HAND = defineVariant(builder, "hand", "梦魇之手",
-                20.0D, 3.0D, 3.0D, 3.0D, 0.23D, 35.0D, 2.0D, 20, 30.0D);
+                20.0D, 3.0D, 3.0D, 3.0D, 0.23D, 35.0D, 2.0D, 20, 30.0D, 20);
 
         EYE_RANGED_DISTANCE = builder
                 .comment("梦魇之眸开始远程射击的最小距离（格）。")
@@ -292,7 +292,7 @@ public final class Config {
             ForgeConfigSpec.Builder builder, String id, String name,
             double health, double easy, double normal, double hard,
             double speed, double followRange, double armor, int spawnWeight,
-            double sunlightPercent) {
+            double sunlightPercent, int attackIntervalTicks) {
         builder.push(id);
         builder.comment(name + "的专属属性与生成权重。");
         builder.translation("nightmare_core.config.nightmares." + id);
@@ -333,10 +333,15 @@ public final class Config {
                 .comment("阳光每秒损失的最大生命值百分比。")
                 .translation("nightmare_core.config.nightmares." + id + ".sunlight")
                 .defineInRange("sunlightDamagePercent", sunlightPercent, 0.0D, 100.0D);
+        ForgeConfigSpec.IntValue attackIntervalValue = builder
+                .comment("两次近战攻击之间的最短间隔（tick）。20 tick 为原版僵尸的 1 秒。")
+                .translation("nightmare_core.config.nightmares." + id + ".attack_interval")
+                .defineInRange("attackIntervalTicks", attackIntervalTicks, 5, 400);
         builder.pop();
 
         return new VariantStats(healthValue, easyValue, normalValue, hardValue,
-                speedValue, followValue, armorValue, weightValue, sunlightValue);
+                speedValue, followValue, armorValue, weightValue, sunlightValue,
+                attackIntervalValue);
     }
 
     public record VariantStats(
@@ -348,7 +353,8 @@ public final class Config {
             ForgeConfigSpec.DoubleValue followRange,
             ForgeConfigSpec.DoubleValue armor,
             ForgeConfigSpec.IntValue spawnWeight,
-            ForgeConfigSpec.DoubleValue sunlightPercent) {
+            ForgeConfigSpec.DoubleValue sunlightPercent,
+            ForgeConfigSpec.IntValue attackIntervalTicks) {
     }
 
     private Config() {
