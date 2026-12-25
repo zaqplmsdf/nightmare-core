@@ -22,6 +22,9 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> NIGHTMARE_SKULL_ATTACK = register("nightmare_skull_attack");
     public static final RegistryObject<SoundEvent> NIGHTMARE_SKULL_HURT = register("nightmare_skull_hurt");
     public static final RegistryObject<SoundEvent> NIGHTMARE_SKULL_DEATH = register("nightmare_skull_death");
+    public static final RegistryObject<SoundEvent> NIGHTMARE_HEART_IDLE = register("nightmare_heart_idle");
+    public static final RegistryObject<SoundEvent> NIGHTMARE_HEART_HURT = register("nightmare_heart_hurt");
+    public static final RegistryObject<SoundEvent> NIGHTMARE_HEART_DEATH = register("nightmare_heart_death");
 
     private static RegistryObject<SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(

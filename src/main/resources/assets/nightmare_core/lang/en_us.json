@@ -285,5 +285,8 @@
   "subtitles.nightmare_core.nightmare_skull_idle": "Nightmare Skull murmurs",
   "subtitles.nightmare_core.nightmare_skull_attack": "Nightmare Skull attacks",
   "subtitles.nightmare_core.nightmare_skull_hurt": "Nightmare Skull hurts",
-  "subtitles.nightmare_core.nightmare_skull_death": "Nightmare Skull dies"
+  "subtitles.nightmare_core.nightmare_skull_death": "Nightmare Skull dies",
+  "subtitles.nightmare_core.nightmare_heart_idle": "Nightmare Heart pulses",
+  "subtitles.nightmare_core.nightmare_heart_hurt": "Nightmare Heart hurts",
+  "subtitles.nightmare_core.nightmare_heart_death": "Nightmare Heart dies"
 }

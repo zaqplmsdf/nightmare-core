@@ -285,5 +285,8 @@
   "subtitles.nightmare_core.nightmare_skull_idle": "梦魇之颅：低鸣",
   "subtitles.nightmare_core.nightmare_skull_attack": "梦魇之颅：攻击",
   "subtitles.nightmare_core.nightmare_skull_hurt": "梦魇之颅：受击",
-  "subtitles.nightmare_core.nightmare_skull_death": "梦魇之颅：死亡"
+  "subtitles.nightmare_core.nightmare_skull_death": "梦魇之颅：死亡",
+  "subtitles.nightmare_core.nightmare_heart_idle": "梦魇之心：脉动",
+  "subtitles.nightmare_core.nightmare_heart_hurt": "梦魇之心：受击",
+  "subtitles.nightmare_core.nightmare_heart_death": "梦魇之心：死亡"
 }

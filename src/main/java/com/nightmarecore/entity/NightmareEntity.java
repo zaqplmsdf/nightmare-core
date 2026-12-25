@@ -308,6 +308,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         if (isSkull()) {
             return ModSounds.NIGHTMARE_SKULL_IDLE.get();
         }
+        if (isHeart()) {
+            return ModSounds.NIGHTMARE_HEART_IDLE.get();
+        }
         return super.getAmbientSound();
     }
 
@@ -318,6 +321,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         }
         if (isSkull()) {
             return ModSounds.NIGHTMARE_SKULL_HURT.get();
+        }
+        if (isHeart()) {
+            return ModSounds.NIGHTMARE_HEART_HURT.get();
         }
         return super.getHurtSound(source);
     }
@@ -330,12 +336,19 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         if (isSkull()) {
             return ModSounds.NIGHTMARE_SKULL_DEATH.get();
         }
+        if (isHeart()) {
+            return ModSounds.NIGHTMARE_HEART_DEATH.get();
+        }
         return super.getDeathSound();
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "movement", 5, state -> {
+            if (isHeart()) {
+                // Crimson Flesh Organism: a single 4-second idle loop.
+                return state.setAndContinue(RawAnimation.begin().thenLoop("idle"));
+            }
             if (isSkull()) {
                 // Parasitic Pod model: breathing idle while standing, eight-leg
                 // walk cycle while moving.

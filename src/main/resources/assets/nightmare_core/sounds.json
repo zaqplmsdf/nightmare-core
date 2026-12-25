@@ -79,5 +79,32 @@
         "stream": false
       }
     ]
+  },
+  "nightmare_heart_idle": {
+    "subtitle": "subtitles.nightmare_core.nightmare_heart_idle",
+    "sounds": [
+      {
+        "name": "nightmare_core:nightmare_heart_idle",
+        "stream": false
+      }
+    ]
+  },
+  "nightmare_heart_hurt": {
+    "subtitle": "subtitles.nightmare_core.nightmare_heart_hurt",
+    "sounds": [
+      {
+        "name": "nightmare_core:nightmare_heart_idle",
+        "stream": false
+      }
+    ]
+  },
+  "nightmare_heart_death": {
+    "subtitle": "subtitles.nightmare_core.nightmare_heart_death",
+    "sounds": [
+      {
+        "name": "nightmare_core:nightmare_heart_idle",
+        "stream": false
+      }
+    ]
   }
 }

@@ -17,10 +17,12 @@ public final class ClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         ModEntities.ALL.stream()
                 .filter(type -> type != ModEntities.RIFT_NIGHTMARE
-                        && type != ModEntities.ASHEN_NIGHTMARE)
+                        && type != ModEntities.ASHEN_NIGHTMARE
+                        && type != ModEntities.TIDAL_NIGHTMARE)
                 .forEach(type -> event.registerEntityRenderer(type.get(), NightmareRenderer::new));
         event.registerEntityRenderer(ModEntities.RIFT_NIGHTMARE.get(), NightmareEyeGeoRenderer::new);
         event.registerEntityRenderer(ModEntities.ASHEN_NIGHTMARE.get(), NightmareSkullGeoRenderer::new);
+        event.registerEntityRenderer(ModEntities.TIDAL_NIGHTMARE.get(), NightmareHeartGeoRenderer::new);
         event.registerEntityRenderer(ModEntities.NIGHTMARE_PROJECTILE.get(), NightmareProjectileRenderer::new);
     }
 
