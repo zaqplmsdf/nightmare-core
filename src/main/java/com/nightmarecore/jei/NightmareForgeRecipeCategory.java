@@ -19,7 +19,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -31,9 +30,8 @@ public class NightmareForgeRecipeCategory implements IRecipeCategory<NightmareFo
             new ResourceLocation(NightmareCore.MOD_ID, "textures/gui/jei/nightmare_forge.png");
     private static final int WIDTH = 110;
     private static final int HEIGHT = 78;
-    private static final int LABEL_Y = 57;
-    private static final int LABEL_LINE_HEIGHT = 10;
-    private static final int LABEL_MAX_WIDTH = 106;
+    // The background has an 11-pixel-tall text box at (3, 57, 104, 11).
+    private static final int LABEL_Y = 58;
 
     private final IDrawable background;
     private final IDrawable icon;
@@ -89,17 +87,12 @@ public class NightmareForgeRecipeCategory implements IRecipeCategory<NightmareFo
     @Override
     public void draw(NightmareForgeRecipe recipe, IRecipeSlotsView slotsView,
                      GuiGraphics graphics, double mouseX, double mouseY) {
-        // The fuel slot sits at (58, 36); draw its description on its own
-        // centered rows underneath so the label never overlaps the slot or
-        // runs past the right edge of the recipe background (e.g. in JEI).
+        // Draw the fuel cost as a single centered line inside the text box at
+        // the bottom of the background (interior x=3..106, y=57..67). The
+        // English translation is kept short so it fits on one line.
         Font font = Minecraft.getInstance().font;
         Component message = Component.translatable("jei.nightmare_core.fuel_cost", recipe.getFragmentCost());
-        List<FormattedCharSequence> lines = font.split(message, LABEL_MAX_WIDTH);
-        int y = LABEL_Y;
-        for (FormattedCharSequence line : lines) {
-            graphics.drawCenteredString(font, line, WIDTH / 2, y, 0xCCCCCC);
-            y += LABEL_LINE_HEIGHT;
-        }
+        graphics.drawCenteredString(font, message, WIDTH / 2, LABEL_Y, 0xCCCCCC);
     }
 
     public static void addCatalyst(mezz.jei.api.registration.IRecipeCatalystRegistration registration) {

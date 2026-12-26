@@ -257,7 +257,7 @@
   "block.nightmare_core.nightmare_forge": "Nightmare Forge",
   "container.nightmare_core.nightmare_forge": "Nightmare Forge",
   "jei.nightmare_core.forging": "Nightmare Forging",
-  "jei.nightmare_core.fuel_cost": "Requires %s Nightmare Fragments",
+  "jei.nightmare_core.fuel_cost": "Fuel: %s fragments",
   "tooltip.nightmare_core.nightmare_forge": "Uses Nightmare Fragments as fuel to forge trinkets from materials.",
   "tooltip.nightmare_core.trinket_tier": "Tier %s Trinket",
   "item.nightmare_core.moonlit_charm": "Moonlit Charm",
@@ -288,5 +288,7 @@
   "subtitles.nightmare_core.nightmare_skull_death": "Nightmare Skull dies",
   "subtitles.nightmare_core.nightmare_heart_idle": "Nightmare Heart pulses",
   "subtitles.nightmare_core.nightmare_heart_hurt": "Nightmare Heart hurts",
-  "subtitles.nightmare_core.nightmare_heart_death": "Nightmare Heart dies"
+  "subtitles.nightmare_core.nightmare_heart_death": "Nightmare Heart dies",
+  "gui.nightmare_core.nightmare_value": "Nightmare Value",
+  "gui.nightmare_core.nightmare_value.tooltip": "Nightmare Value: %s / %s"
 }

@@ -78,7 +78,7 @@ public class NightmareForgeMenu extends AbstractContainerMenu {
             return new ClientHolder(forge, forge);
         }
         return new ClientHolder(new SimpleContainer(NightmareForgeBlockEntity.SLOT_COUNT),
-                new SimpleContainerData(2));
+                new SimpleContainerData(3));
     }
 
     public int getProgress() {
@@ -87,6 +87,14 @@ public class NightmareForgeMenu extends AbstractContainerMenu {
 
     public int getMaxProgress() {
         return NightmareForgeBlockEntity.MAX_PROGRESS;
+    }
+
+    public int getStoredFuel() {
+        return Math.max(0, Math.min(NightmareForgeBlockEntity.MAX_STORED_FUEL, this.data.get(2)));
+    }
+
+    public int getMaxStoredFuel() {
+        return NightmareForgeBlockEntity.MAX_STORED_FUEL;
     }
 
     @Override

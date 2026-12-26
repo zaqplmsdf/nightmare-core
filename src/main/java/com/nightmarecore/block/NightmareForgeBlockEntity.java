@@ -34,6 +34,8 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     public static final int OUTPUT_SLOT = 10;
     public static final int SLOT_COUNT = 11;
     public static final int MAX_PROGRESS = 100;
+    /** Maximum stored Nightmare Value (fuel). */
+    public static final int MAX_STORED_FUEL = 640;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int progress;
@@ -49,6 +51,10 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         if (level == null || level.isClientSide) {
             return;
         }
+
+        // Fuel items inserted while the capacity was full (or loaded from an
+        // older save) are converted as soon as there is room again.
+        this.absorbFuelFromSlot();
 
         Optional<NightmareForgeRecipe> found = level.getRecipeManager()
                 .getRecipeFor(ModRecipes.FORGING_TYPE.get(), this, level);
@@ -69,11 +75,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     }
 
     private boolean hasFuel(int cost) {
-        return fuelValue(this.getItem(FUEL_SLOT)) + this.storedFuel >= cost;
-    }
-
-    private static int fuelValue(ItemStack stack) {
-        return stack.getCount() * unitFuelValue(stack);
+        return this.storedFuel >= cost;
     }
 
     private static int unitFuelValue(ItemStack stack) {
@@ -87,27 +89,38 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     }
 
     /**
-     * Consumes exactly {@code cost} fuel value. A nightmare matter is worth 10;
-     * any unused value is kept in the block entity for the next craft.
+     * Automatically converts fuel-slot items into stored Nightmare Value:
+     * one nightmare fragment = 1, one nightmare matter = 10. Stored value is
+     * capped at {@link #MAX_STORED_FUEL}; items that do not fit stay in the
+     * fuel slot and are converted later when capacity becomes available.
      */
-    private boolean consumeFuel(int cost) {
-        int remaining = cost;
-        int used = Math.min(this.storedFuel, remaining);
-        this.storedFuel -= used;
-        remaining -= used;
-
-        while (remaining > 0) {
-            ItemStack fuel = this.getItem(FUEL_SLOT);
-            int value = unitFuelValue(fuel);
-            if (value <= 0) {
-                return false;
-            }
-            this.removeItem(FUEL_SLOT, 1);
-            this.storedFuel += value;
-            used = Math.min(this.storedFuel, remaining);
-            this.storedFuel -= used;
-            remaining -= used;
+    private void absorbFuelFromSlot() {
+        ItemStack fuel = this.items.get(FUEL_SLOT);
+        if (fuel.isEmpty() || this.storedFuel >= MAX_STORED_FUEL) {
+            return;
         }
+        int unit = unitFuelValue(fuel);
+        if (unit <= 0) {
+            return;
+        }
+        int count = Math.min(fuel.getCount(), (MAX_STORED_FUEL - this.storedFuel) / unit);
+        if (count <= 0) {
+            return;
+        }
+        this.storedFuel += count * unit;
+        fuel.shrink(count);
+        if (fuel.isEmpty()) {
+            this.items.set(FUEL_SLOT, ItemStack.EMPTY);
+        }
+        this.setChanged();
+    }
+
+    /** Consumes exactly {@code cost} stored Nightmare Value for one craft. */
+    private boolean consumeFuel(int cost) {
+        if (this.storedFuel < cost) {
+            return false;
+        }
+        this.storedFuel -= cost;
         return true;
     }
 
@@ -150,18 +163,26 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
 
     @Override
     public int getCount() {
-        return 2;
+        return 3;
     }
 
     @Override
     public int get(int index) {
-        return index == 0 ? this.progress : MAX_PROGRESS;
+        if (index == 0) {
+            return this.progress;
+        }
+        if (index == 2) {
+            return this.storedFuel;
+        }
+        return MAX_PROGRESS;
     }
 
     @Override
     public void set(int index, int value) {
         if (index == 0) {
             this.progress = value;
+        } else if (index == 2) {
+            this.storedFuel = Math.max(0, Math.min(MAX_STORED_FUEL, value));
         }
     }
 
@@ -199,6 +220,9 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         this.items.set(slot, stack);
         if (stack.getCount() > this.getMaxStackSize()) {
             stack.setCount(this.getMaxStackSize());
+        }
+        if (slot == FUEL_SLOT && this.level != null && !this.level.isClientSide) {
+            this.absorbFuelFromSlot();
         }
         this.setChanged();
     }
@@ -250,7 +274,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         this.items.clear();
         ContainerHelper.loadAllItems(tag, this.items);
         this.progress = tag.getInt("Progress");
-        this.storedFuel = tag.getInt("StoredFuel");
+        this.storedFuel = Math.max(0, Math.min(MAX_STORED_FUEL, tag.getInt("StoredFuel")));
     }
 
     @Override
