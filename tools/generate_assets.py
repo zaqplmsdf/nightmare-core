@@ -380,6 +380,78 @@ def fate_dice():
     return finish(im)
 
 
+def dusk_charm():
+    """暮色护符：暮紫坠饰上的弯月与余晖。"""
+    im = canvas()
+    d = ImageDraw.Draw(im)
+    # Cord.
+    d.line([(3, 3), (5, 2), (8, 1), (10, 2), (12, 3)], fill=(164, 132, 91, 255))
+    d.point([(8, 1), (10, 2)], fill=(226, 196, 141, 255))
+    # Dusk-violet teardrop pendant.
+    d.polygon([(8, 4), (11, 5), (13, 8), (12, 11), (10, 13), (8, 14),
+               (6, 13), (4, 11), (3, 8), (5, 5)], fill=(57, 36, 82, 255))
+    d.polygon([(8, 6), (10, 7), (11, 9), (10, 11), (8, 12), (6, 11),
+               (5, 9), (6, 7)], fill=(99, 57, 112, 255))
+    # Crescent moon over the upper sky.
+    d.point([(7, 5), (6, 6), (5, 7), (6, 8), (7, 8)], fill=(248, 205, 141, 255))
+    d.point([(7, 6), (6, 7)], fill=(114, 68, 117, 255))
+    # Ember-orange dusk horizon at the lower edge.
+    d.line([(6, 10), (10, 10)], fill=(219, 114, 84, 255))
+    d.line([(7, 11), (9, 11)], fill=(247, 169, 103, 255))
+    d.point([(4, 9), (12, 7), (11, 12), (8, 13)], fill=(190, 146, 224, 255))
+    return finish(im)
+
+
+def dream_sand_pouch():
+    """梦沙袋：紫色布袋、金色束绳与漏出的梦沙。"""
+    im = canvas()
+    d = ImageDraw.Draw(im)
+    # Bulging cloth pouch.
+    d.ellipse([2, 6, 13, 14], fill=(60, 47, 99, 255))
+    d.rectangle([4, 6, 11, 9], fill=(60, 47, 99, 255))
+    # Gathered neck and its dark mouth.
+    d.rectangle([5, 4, 10, 5], fill=(102, 82, 145, 255))
+    d.ellipse([5, 2, 10, 4], fill=(42, 32, 68, 255))
+    d.line([(6, 3), (8, 3)], fill=(128, 108, 163, 255))
+    # Golden drawstring and knot.
+    d.line([(4, 5), (11, 5)], fill=(213, 172, 91, 255))
+    d.point([(11, 4), (12, 4), (12, 6), (11, 6)], fill=(240, 206, 126, 255))
+    # Sand trickling from the mouth: bright sparkles above the bag.
+    d.point([(4, 2), (9, 1), (11, 1), (12, 2)], fill=(255, 231, 152, 255))
+    d.point([(10, 2), (11, 2)], fill=(219, 178, 98, 255))
+    # Cloth folds and highlights.
+    d.line([(4, 8), (5, 9), (5, 11), (6, 12)], fill=(123, 104, 168, 255))
+    d.line([(11, 8), (11, 11), (10, 12)], fill=(44, 34, 73, 255))
+    d.line([(7, 8), (7, 11)], fill=(85, 69, 128, 255))
+    # Dream-sand crest on the pouch front.
+    for x, y in [(6, 10), (7, 10), (8, 10), (9, 10), (10, 10)]:
+        d.point([(x, y)], fill=(233, 196, 124, 255))
+    d.point([(7, 9), (9, 9), (8, 11), (8, 12)], fill=(255, 232, 167, 255))
+    return finish(im)
+
+
+def thorn_bracer():
+    """荆棘护腕：暗绿护腕、骨色棘刺与猩红铆钉。"""
+    im = canvas()
+    d = ImageDraw.Draw(im)
+    # Dark leather cuff, tilted like an arm bracer.
+    d.polygon([(4, 8), (12, 6), (13, 10), (11, 12), (4, 13), (3, 11)],
+              fill=(42, 55, 51, 255))
+    d.line([(4, 8), (12, 6)], fill=(170, 132, 80, 255))
+    d.line([(3, 11), (4, 12), (11, 12), (13, 10)], fill=(104, 82, 67, 255))
+    d.line([(5, 10), (11, 9)], fill=(68, 92, 79, 255))
+    # Bone-coloured thorns growing out of the band.
+    d.polygon([(5, 8), (3, 4), (7, 7)], fill=(211, 169, 108, 255))
+    d.polygon([(8, 7), (10, 3), (11, 7)], fill=(235, 196, 126, 255))
+    d.polygon([(11, 7), (13, 4), (13, 8)], fill=(176, 129, 82, 255))
+    d.polygon([(7, 12), (9, 14), (10, 11)], fill=(191, 147, 94, 255))
+    d.point([(3, 4), (10, 3), (13, 4)], fill=(255, 236, 176, 255))
+    # Crimson studs.
+    d.point([(6, 10), (9, 10)], fill=(208, 83, 100, 255))
+    d.point([(7, 9), (10, 9)], fill=(255, 179, 149, 255))
+    return finish(im)
+
+
 ICONS = {
     "ember_heart": ember_heart,
     "dreamrend_fang": dreamrend_fang,
@@ -405,6 +477,9 @@ ICONS = {
     "abyssal_crown": abyssal_crown,
     "void_gauntlet": void_gauntlet,
     "fate_dice": fate_dice,
+    "dusk_charm": dusk_charm,
+    "dream_sand_pouch": dream_sand_pouch,
+    "thorn_bracer": thorn_bracer,
 }
 
 

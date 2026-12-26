@@ -6,6 +6,8 @@
 
 > 设计核心：**梦核本身不加不减任何属性，只施加七重诅咒。** 玩家可以用最多三件赐福压制三项诅咒，或换取属性/功能，其余诅咒继续生效。
 
+> **0.8.31**：补齐三件缺失物品纹理：**暮色护符（`dusk_charm`）、梦沙袋（`dream_sand_pouch`）、荆棘护腕（`thorn_bracer`）**。新增 16×16 像素图标（`textures/item/*.png`）与 `minecraft:item/generated` 物品模型（`models/item/*.json`），并在 `tools/generate_assets.py` 中加入可复现的图标生成函数。
+>
 > **0.8.30**：梦魇之手（`hollow_nightmare`）由原版僵尸占位模型替换为 GeckoLib「用手指走路的露骨断手」模型：20 根骨骼 / 67 个立方体、128×128 贴图，接入 `idle`（3.2 秒）/ `walk`（1.04 秒）/ `attack`（1.6 秒）/ `hurt`（0.56 秒）四套动画。音效直接改用原版蜘蛛：待机 `SPIDER_AMBIENT`、受击 `SPIDER_HURT`、死亡 `SPIDER_DEATH`、脚步 `SPIDER_STEP`。至此五种梦魇全部使用 GeckoLib 模型，未使用的僵尸占位渲染器已移除。
 >
 > **0.8.29**：梦魇之影渲染模型在 0.8.28 的 0.55 倍基础上**放大 1.5 倍**，缩放改为 **0.825**（约 1.95 格 → 约 2.92 格高、约 1.20 格宽）；碰撞箱、属性、动画与无声设定均保持不变。
@@ -60,7 +62,7 @@
 
 ## 安装
 
-1. 将 `nightmare_core-1.20.1-0.8.30.jar` 放入整合包的 `mods/`。
+1. 将 `nightmare_core-1.20.1-0.8.31.jar` 放入整合包的 `mods/`。
 2. 确保 `curios-forge-5.14.1+1.20.1.jar` 或更高兼容版本也在 `mods/`。
 3. 确保 `geckolib-forge-1.20.1-4.8.3.jar` 或更高兼容版本也在 `mods/`。
 4. 可选：安装 JEI 15.20.0+ 以查看梦魇工坊配方。
@@ -689,12 +691,12 @@ $env:JAVA_HOME = 'D:\java\java17'
 .\gradlew.bat build
 ```
 
-产物：`build/libs/nightmare_core-1.20.1-0.8.30.jar`。
+产物：`build/libs/nightmare_core-1.20.1-0.8.31.jar`。
 
 仓库中的 `dist/` 已放置构建完成的 jar 和 `SHA256SUMS.txt`，可以直接分发：
 
 ```
-9fe23f750e3712d746dd9ba623ece056e5ad4b9754d70ff69e2da9782b2f8af1  nightmare_core-1.20.1-0.8.30.jar
+bb60e95561cd3fbf50b4a2a1a3a3f1a822973b26cf0a270afd1b2194ab047e16  nightmare_core-1.20.1-0.8.31.jar
 ```
 
 `libs/curios-forge-5.14.1+1.20.1.jar`、`libs/geckolib-forge-1.20.1-4.8.3.jar`、`libs/jei-1.20.1-forge-15.20.0.130.jar`、`libs/kubejs-forge-2001.6.5-build.16.jar` 和 `libs/rhino-forge-2001.2.3-build.10.jar` 仅作为本地编译/测试依赖，不会被放进模组 jar，也不会随模组分发。Curios、GeckoLib 为硬前置；JEI 与 KubeJS 为可选前置。
@@ -759,6 +761,8 @@ $env:JAVA_HOME = 'D:\java\java17'
 - **0.8.24-fix 旧修饰清理**：旧 +3 永久修饰在无梦核时收起为 0 槽，有梦核时清理后保持 3 槽。
 - **0.8.24-fix 模型下移**：梦魇之眸 GeckoLib 渲染在 `preRender` 中沿 Y 轴平移 `-0.3` 格，编译与服务端加载通过。
 - **0.8.25 梦魇之颅模型**：`nightmare_skull.geo.json` 解析为 51 根骨骼 / 294 个立方体，贴图 128×128 与几何描述一致；动画文件包含 `idle`（2.4 秒）/ `walk`（0.8 秒）/ `attack`（1.0 秒）且引用的骨骼全部存在；`ClientEvents` 将 `ashen_nightmare` 注册到 `NightmareSkullGeoRenderer`，服务端加载 `Done`、无资源报错。
+- **0.8.31 缺失物品纹理**：审计 `ModItems` 全部 39 个注册物品，补齐 `dusk_charm`（暮色护符）、`dream_sand_pouch`（梦沙袋）、`thorn_bracer`（荆棘护腕）的 16×16 RGBA 图标与 `models/item/*.json`；审计结果：缺失模型 0、缺失贴图 0（刷怪蛋使用原版 `template_spawn_egg` 无需独立贴图），40 个物品模型 JSON 全部解析通过且引用的纹理均存在。三件物品的生成函数已加入 `tools/generate_assets.py`。
+- 0.8.31 打包上述内容。
 - **0.8.30 梦魇之手模型**：`nightmare_hand.geo.json` 为 20 根骨骼 / 67 个立方体，贴图 128×128；动画 `idle` 3.2 秒、`walk` 1.04 秒、`attack` 1.6 秒、`hurt` 0.56 秒，引用的骨骼全部存在；`ClientEvents` 将 `hollow_nightmare` 注册到 `NightmareHandGeoRenderer`，并移除原版僵尸占位渲染器。
 - **0.8.30 梦魇之手音效**：服务端实测待机=`minecraft:entity.spider.ambient`、受击=`minecraft:entity.spider.hurt`、死亡=`minecraft:entity.spider.death`，音量 1.0；脚步使用 `SPIDER_STEP`（0.15 音量，与蜘蛛一致）；实体创建/生成/受击成功（`interval=20 normalDamage=3.0 maxHealth=20.0 speed=0.23`）。
 - 0.8.30 打包上述内容；服务器正常加载，无数据包解析错误。
@@ -804,6 +808,7 @@ $env:JAVA_HOME = 'D:\java\java17'
 - `灰烬余烬 / 潮汐之泪 / 裂隙碎片 / 守夜之眼 / 空壳残片`：五种梦魇专属材料图标。
 - `余烬王冠 / 潮汐吊坠 / 裂隙之瞳 / 守夜提灯 / 空壳护符`：五件基础属性/功能赐福图标。
 - `深渊王冠 / 虚空护手 / 命运骰子`：三件强力数值/机制赐福图标。
+- `暮色护符 / 梦沙袋 / 荆棘护腕`：0.8.31 补齐的 16×16 图标与物品模型（由 `tools/generate_assets.py` 生成）；预览见 `design/item_icons_preview.png`。
 - `梦魇`：五种梦魇（眸、颅、心、影、手）全部使用 GeckoLib 模型与动画。
 - `精神失常`：状态效果图标位于 `assets/nightmare_core/textures/mob_effect/insanity.png`。
 
