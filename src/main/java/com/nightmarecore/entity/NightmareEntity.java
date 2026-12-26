@@ -3,6 +3,7 @@ package com.nightmarecore.entity;
 import com.nightmarecore.Config;
 import com.nightmarecore.registry.ModEntities;
 import com.nightmarecore.registry.ModSounds;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.util.Mth;
@@ -227,11 +229,23 @@ public class NightmareEntity extends Zombie implements GeoEntity {
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
                     ModSounds.NIGHTMARE_SKULL_ATTACK.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
         }
+        if (hit && isShadow() && !this.level().isClientSide) {
+            this.triggerAnim("attack", "shadow_attack");
+        }
         if (hit && isHand() && target instanceof LivingEntity living) {
             var effect = this.getRandom().nextBoolean() ? MobEffects.POISON : MobEffects.WITHER;
             living.addEffect(new MobEffectInstance(effect, Config.HAND_EFFECT_DURATION_TICKS.get(), 0));
         }
         return hit;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && isShadow() && this.isAlive() && !this.level().isClientSide) {
+            this.triggerAnim("attack", "shadow_hurt");
+        }
+        return hurt;
     }
 
     private void tickBite() {
@@ -311,6 +325,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         if (isHeart()) {
             return ModSounds.NIGHTMARE_HEART_IDLE.get();
         }
+        if (isShadow()) {
+            return null;
+        }
         return super.getAmbientSound();
     }
 
@@ -324,6 +341,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         }
         if (isHeart()) {
             return ModSounds.NIGHTMARE_HEART_HURT.get();
+        }
+        if (isShadow()) {
+            return null;
         }
         return super.getHurtSound(source);
     }
@@ -339,7 +359,36 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         if (isHeart()) {
             return ModSounds.NIGHTMARE_HEART_DEATH.get();
         }
+        if (isShadow()) {
+            return null;
+        }
         return super.getDeathSound();
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return isShadow() ? 0.0F : super.getSoundVolume();
+    }
+
+    @Override
+    public void playSound(SoundEvent sound, float volume, float pitch) {
+        if (!isShadow()) {
+            super.playSound(sound, volume, pitch);
+        }
+    }
+
+    @Override
+    public void playSound(SoundEvent sound) {
+        if (!isShadow()) {
+            super.playSound(sound);
+        }
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        if (!isShadow()) {
+            super.playStepSound(pos, state);
+        }
     }
 
     @Override
@@ -348,6 +397,12 @@ public class NightmareEntity extends Zombie implements GeoEntity {
             if (isHeart()) {
                 // Crimson Flesh Organism: a single 4-second idle loop.
                 return state.setAndContinue(RawAnimation.begin().thenLoop("idle"));
+            }
+            if (isShadow()) {
+                // Nightmare Shadow: idle loop while standing, walk loop while moving.
+                return state.setAndContinue(state.isMoving()
+                        ? RawAnimation.begin().thenLoop("walk")
+                        : RawAnimation.begin().thenLoop("idle"));
             }
             if (isSkull()) {
                 // Parasitic Pod model: breathing idle while standing, eight-leg
@@ -362,7 +417,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
                 state -> PlayState.STOP)
                 .triggerableAnim("glare", RawAnimation.begin().thenPlay("glare"))
                 .triggerableAnim("bite", RawAnimation.begin().thenPlay("bite"))
-                .triggerableAnim("skull_attack", RawAnimation.begin().thenPlay("attack")));
+                .triggerableAnim("skull_attack", RawAnimation.begin().thenPlay("attack"))
+                .triggerableAnim("shadow_attack", RawAnimation.begin().thenPlay("attack"))
+                .triggerableAnim("shadow_hurt", RawAnimation.begin().thenPlay("hurt")));
     }
 
     @Override
