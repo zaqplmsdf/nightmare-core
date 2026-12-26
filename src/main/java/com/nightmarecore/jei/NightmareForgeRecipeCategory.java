@@ -39,7 +39,13 @@ public class NightmareForgeRecipeCategory implements IRecipeCategory<NightmareFo
     private final IDrawable icon;
 
     public NightmareForgeRecipeCategory(IGuiHelper helper) {
-        this.background = helper.createDrawable(TEXTURE, 0, 0, WIDTH, HEIGHT);
+        // IMPORTANT: createDrawable(...) assumes a 256x256 texture unless told
+        // otherwise. Our background is a standalone 110x78 image, so without
+        // setTextureSize JEI samples only the top-left 110/256 x 78/256 of the
+        // picture and stretches it over the whole drawable (misaligned slots).
+        this.background = helper.drawableBuilder(TEXTURE, 0, 0, WIDTH, HEIGHT)
+                .setTextureSize(WIDTH, HEIGHT)
+                .build();
         this.icon = helper.createDrawableItemStack(new ItemStack(ModBlocks.NIGHTMARE_FORGE_ITEM.get()));
     }
 

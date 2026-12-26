@@ -6,6 +6,8 @@
 
 > 设计核心：**梦核本身不加不减任何属性，只施加七重诅咒。** 玩家可以用最多三件赐福压制三项诅咒，或换取属性/功能，其余诅咒继续生效。
 
+> **0.8.33**：修复 JEI 背景被拉伸的真正原因（0.8.32 只调整了文字位置）。`IGuiHelper.createDrawable(TEXTURE, 0, 0, WIDTH, HEIGHT)` 默认按 **256×256** 的纹理尺寸采样；实际背景图只有 110×78，于是只取了图片左上角的 `110/256 × 78/256` 区域并放大铺满整个背景，导致格子错位、槽位与图标不对应，文字看起来压在格线上。现在改用 `helper.drawableBuilder(TEXTURE, 0, 0, WIDTH, HEIGHT).setTextureSize(WIDTH, HEIGHT).build()`，以图片真实尺寸作为 UV 基准，背景按 1:1 像素显示；保留 110×78 背景与燃料提示居中/自动换行。
+>
 > **0.8.32**：修复 JEI「梦魇工坊锻造」配方页的文字重叠/溢出：原先的燃料提示 `需要 N 个梦魇碎片` 直接画在燃料槽上（与物品计数 `16/32...` 重叠，且超出 110 像素背景右边缘）。现在将 JEI 背景高度由 54 扩至 78，燃料提示改为在燃料槽下方**居中并自动换行**绘制（中文单行、英文两行），不再遮挡槽位、计数或溢出背景；燃料槽悬停提示保留。
 >
 > **0.8.31**：补齐三件缺失物品纹理：**暮色护符（`dusk_charm`）、梦沙袋（`dream_sand_pouch`）、荆棘护腕（`thorn_bracer`）**。新增 16×16 像素图标（`textures/item/*.png`）与 `minecraft:item/generated` 物品模型（`models/item/*.json`），并在 `tools/generate_assets.py` 中加入可复现的图标生成函数。
@@ -64,7 +66,7 @@
 
 ## 安装
 
-1. 将 `nightmare_core-1.20.1-0.8.32.jar` 放入整合包的 `mods/`。
+1. 将 `nightmare_core-1.20.1-0.8.33.jar` 放入整合包的 `mods/`。
 2. 确保 `curios-forge-5.14.1+1.20.1.jar` 或更高兼容版本也在 `mods/`。
 3. 确保 `geckolib-forge-1.20.1-4.8.3.jar` 或更高兼容版本也在 `mods/`。
 4. 可选：安装 JEI 15.20.0+ 以查看梦魇工坊配方。
@@ -556,7 +558,7 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 #### JEI 与 KubeJS
 
 - 可选前置 JEI 15.20.0+。
-- 新增 **梦魇工坊锻造** 分类，显示 3×3 材料、所需梦魇碎片数量和产物。0.8.32 起燃料提示在燃料槽下方居中并自动换行绘制（背景 110×78），不再与物品计数重叠或超出背景右缘；悬停燃料槽仍显示同样提示。
+- 新增 **梦魇工坊锻造** 分类，显示 3×3 材料、所需梦魇碎片数量和产物。0.8.32 起燃料提示在燃料槽下方居中并自动换行绘制（背景 110×78）；0.8.33 修正背景纹理 UV，改用 `drawableBuilder(...).setTextureSize(110, 78)` 以图片实际尺寸采样，背景按 1:1 显示，槽位框线与 JEI 槽位对齐；悬停燃料槽仍显示同样提示。
 - 梦魇工坊方块作为该分类的催化剂显示。
 - 可选 KubeJS 2001.6.5+（需要 Architectury/Rhino）。
 - 已注册 `nightmare_core:forging` 的 KubeJS schema，可这样添加配方：
@@ -693,12 +695,12 @@ $env:JAVA_HOME = 'D:\java\java17'
 .\gradlew.bat build
 ```
 
-产物：`build/libs/nightmare_core-1.20.1-0.8.32.jar`。
+产物：`build/libs/nightmare_core-1.20.1-0.8.33.jar`。
 
 仓库中的 `dist/` 已放置构建完成的 jar 和 `SHA256SUMS.txt`，可以直接分发：
 
 ```
-aba51f497be55179590a81361bfa14bbde5438f9ebda39da12152075a4ffe54e  nightmare_core-1.20.1-0.8.32.jar
+bc3e9c34a9c6715538375abacb5fff80bb7176f61dac7b5eff462f9a66b21fd3  nightmare_core-1.20.1-0.8.33.jar
 ```
 
 `libs/curios-forge-5.14.1+1.20.1.jar`、`libs/geckolib-forge-1.20.1-4.8.3.jar`、`libs/jei-1.20.1-forge-15.20.0.130.jar`、`libs/kubejs-forge-2001.6.5-build.16.jar` 和 `libs/rhino-forge-2001.2.3-build.10.jar` 仅作为本地编译/测试依赖，不会被放进模组 jar，也不会随模组分发。Curios、GeckoLib 为硬前置；JEI 与 KubeJS 为可选前置。
@@ -763,6 +765,7 @@ aba51f497be55179590a81361bfa14bbde5438f9ebda39da12152075a4ffe54e  nightmare_core
 - **0.8.24-fix 旧修饰清理**：旧 +3 永久修饰在无梦核时收起为 0 槽，有梦核时清理后保持 3 槽。
 - **0.8.24-fix 模型下移**：梦魇之眸 GeckoLib 渲染在 `preRender` 中沿 Y 轴平移 `-0.3` 格，编译与服务端加载通过。
 - **0.8.25 梦魇之颅模型**：`nightmare_skull.geo.json` 解析为 51 根骨骼 / 294 个立方体，贴图 128×128 与几何描述一致；动画文件包含 `idle`（2.4 秒）/ `walk`（0.8 秒）/ `attack`（1.0 秒）且引用的骨骼全部存在；`ClientEvents` 将 `ashen_nightmare` 注册到 `NightmareSkullGeoRenderer`，服务端加载 `Done`、无资源报错。
+- **0.8.33 JEI 背景 UV 修复**：对照玩家 0.8.32 截图确认背景仍被拉伸；检查 JEI `DrawableBuilder` 默认 `textureWidth/textureHeight = 256×256`，`createDrawable(TEXTURE, 0, 0, 110, 78)` 会把图片左上角 `110/256 × 78/256` 区域拉伸铺满 110×78。改用 `helper.drawableBuilder(TEXTURE, 0, 0, 110, 78).setTextureSize(110, 78).build()` 后 UV 与像素 1:1；校验背景槽位框线坐标与 `setRecipe` 的输入槽 `(1+18c, 1+18r)`、燃料槽 `(58,36)`、产物槽 `(84,18)` 一一对齐。`javap` 确认编译后的构造器调用 `setTextureSize(110,78)`。仍为客户端视觉项，未在游戏客户端内截图。
 - **0.8.32 JEI 工坊页布局**：改为 110×78 背景（原 110×54），燃料提示改为在槽位下方从 y=57 起按 106 像素宽自动换行、居中绘制（`Font.split` + `GuiGraphics.drawCenteredString`）。槽位最下缘 y=52，文字起点 y=57，无重叠；中文一行、英文两行均落在背景内（见 `design/jei_forge_fixed_preview.png` 布局示意图）。JEI 为客户端类，本项通过编译、资源尺寸/引用检查与布局示意验证，未在游戏客户端内打开 JEI 截图。
 - **0.8.31 缺失物品纹理**：审计 `ModItems` 全部 39 个注册物品，补齐 `dusk_charm`（暮色护符）、`dream_sand_pouch`（梦沙袋）、`thorn_bracer`（荆棘护腕）的 16×16 RGBA 图标与 `models/item/*.json`；审计结果：缺失模型 0、缺失贴图 0（刷怪蛋使用原版 `template_spawn_egg` 无需独立贴图），40 个物品模型 JSON 全部解析通过且引用的纹理均存在。三件物品的生成函数已加入 `tools/generate_assets.py`。
 - 0.8.31 打包上述内容。
