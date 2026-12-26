@@ -1,9 +1,12 @@
 package com.nightmarecore.client;
 
 import com.nightmarecore.NightmareCore;
+import com.nightmarecore.registry.ModBlocks;
 import com.nightmarecore.registry.ModEntities;
 import com.nightmarecore.registry.ModMenuTypes;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -26,8 +29,12 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> MenuScreens.register(
-                ModMenuTypes.NIGHTMARE_FORGE.get(), NightmareForgeScreen::new));
+        event.enqueueWork(() -> {
+            MenuScreens.register(ModMenuTypes.NIGHTMARE_FORGE.get(), NightmareForgeScreen::new);
+            // The Nightmare Altar model (converted from 梦魇祭坛.bbmodel) uses
+            // a cut-out 64x64 texture, so it must not use the opaque solid layer.
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.NIGHTMARE_FORGE.get(), RenderType.cutout());
+        });
     }
 
     private ClientEvents() {

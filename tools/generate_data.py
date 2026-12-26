@@ -1,4 +1,4 @@
-"""Generate the Nightmare Forge recipes, tool recipes, and workstation recipe."""
+"""Generate the Nightmare Altar recipes, tool recipes, and workstation recipe."""
 
 import json
 from pathlib import Path
