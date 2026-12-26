@@ -36,6 +36,8 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     public static final int MAX_PROGRESS = 100;
     /** Maximum stored Nightmare Value (fuel). */
     public static final int MAX_STORED_FUEL = 640;
+    /** One Nightmare Matter is worth this much stored Nightmare Value. */
+    public static final int NIGHTMARE_VALUE_PER_MATTER = 10;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int progress;
@@ -83,7 +85,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
             return 1;
         }
         if (stack.is(com.nightmarecore.registry.ModItems.NIGHTMARE_MATTER.get())) {
-            return 10;
+            return NIGHTMARE_VALUE_PER_MATTER;
         }
         return 0;
     }
@@ -295,12 +297,24 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         this.items.clear();
         int fuel = this.storedFuel;
         this.storedFuel = 0;
-        while (fuel > 0) {
-            int count = Math.min(fuel, 64);
+        // When the altar is broken, stored Nightmare Value is returned as
+        // Nightmare Matter first (10 value per matter); only the remainder
+        // below 10 is dropped as individual Nightmare Fragments.
+        int matterCount = fuel / NIGHTMARE_VALUE_PER_MATTER;
+        int fragmentCount = fuel % NIGHTMARE_VALUE_PER_MATTER;
+        while (matterCount > 0) {
+            int count = Math.min(matterCount, 64);
+            net.minecraft.world.Containers.dropItemStack(this.level,
+                    this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(),
+                    new ItemStack(com.nightmarecore.registry.ModItems.NIGHTMARE_MATTER.get(), count));
+            matterCount -= count;
+        }
+        while (fragmentCount > 0) {
+            int count = Math.min(fragmentCount, 64);
             net.minecraft.world.Containers.dropItemStack(this.level,
                     this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(),
                     new ItemStack(com.nightmarecore.registry.ModItems.NIGHTMARE_FRAGMENT.get(), count));
-            fuel -= count;
+            fragmentCount -= count;
         }
     }
 
