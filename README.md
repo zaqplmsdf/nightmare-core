@@ -6,6 +6,8 @@
 
 > 设计核心：**梦核本身不加不减任何属性，只施加七重诅咒。** 玩家可以用最多三件赐福压制三项诅咒，或换取属性/功能，其余诅咒继续生效。
 
+> **0.8.29**：梦魇之影渲染模型在 0.8.28 的 0.55 倍基础上**放大 1.5 倍**，缩放改为 **0.825**（约 1.95 格 → 约 2.92 格高、约 1.20 格宽）；碰撞箱、属性、动画与无声设定均保持不变。
+>
 > **0.8.28**：梦魇之影（`vigil_nightmare`）由原版僵尸占位模型替换为 GeckoLib 模型：21 根骨骼 / 106 个立方体、64×64 贴图，接入 `idle`（3.6 秒）/ `walk`（1.6 秒）/ `attack`（1.45 秒）/ `hurt`（0.74 秒）四套动画；模型按 0.55 倍缩放以匹配僵尸尺寸碰撞箱。梦魇之影改为**完全无声**：待机/受击/死亡音效为空，`getSoundVolume()` 返回 0，并屏蔽 `playSound` 与脚步声。
 >
 > **0.8.27**：梦魇之心（`tidal_nightmare`）由原版僵尸占位模型替换为 GeckoLib「Crimson Flesh Organism / 绯红血肉静态生物」模型：40 个立方体 / 6 根骨骼，512×512 主贴图 + 512×512 自发光贴图（`_e`，通过 `RenderType.eyes` 叠加发光脓泡），接入 4 秒 `idle` 循环动画。梦魇之心音效替换：待机/受击/死亡均使用新的「待机」音效（受击与死亡复用同一文件），不再使用原版僵尸音效。
@@ -56,7 +58,7 @@
 
 ## 安装
 
-1. 将 `nightmare_core-1.20.1-0.8.28.jar` 放入整合包的 `mods/`。
+1. 将 `nightmare_core-1.20.1-0.8.29.jar` 放入整合包的 `mods/`。
 2. 确保 `curios-forge-5.14.1+1.20.1.jar` 或更高兼容版本也在 `mods/`。
 3. 确保 `geckolib-forge-1.20.1-4.8.3.jar` 或更高兼容版本也在 `mods/`。
 4. 可选：安装 JEI 15.20.0+ 以查看梦魇工坊配方。
@@ -397,7 +399,7 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 - 动画：`assets/nightmare_core/animations/nightmare_shadow.animation.json`（源文件 `v1.animation.json`）
 - 模型类：`NightmareShadowGeoModel`；渲染器：`NightmareShadowGeoRenderer`
 - 动画：`idle`（3.6 秒循环）、`walk`（1.6 秒循环，移动时由 `state.isMoving()` 切换）、`attack`（1.45 秒，命中时由 `shadow_attack` 触发）、`hurt`（0.74 秒，受击时由 `shadow_hurt` 触发）
-- 模型原始高度约 3.54 格；渲染器按 **0.55 倍**缩放，使可见模型（约 1.95 格高）匹配僵尸尺寸碰撞箱
+- 模型原始高度约 3.54 格；0.8.28 按 0.55 倍缩放（约 1.95 格高），0.8.29 放大 1.5 倍至 **0.825 倍**（约 2.92 格高、约 1.20 格宽）；实体碰撞箱仍为僵尸尺寸（0.6×1.95），未随模型放大
 - 仅梦魇之手仍使用僵尸模型占位。
 
 ### 撕咬时序与飞行
@@ -666,12 +668,12 @@ $env:JAVA_HOME = 'D:\java\java17'
 .\gradlew.bat build
 ```
 
-产物：`build/libs/nightmare_core-1.20.1-0.8.28.jar`。
+产物：`build/libs/nightmare_core-1.20.1-0.8.29.jar`。
 
 仓库中的 `dist/` 已放置构建完成的 jar 和 `SHA256SUMS.txt`，可以直接分发：
 
 ```
-b0d2aa3b88170808366667bc12a1f85cbd083617d286f6de7828abfe240d09a8  nightmare_core-1.20.1-0.8.28.jar
+ce2a35de3944a4bceac38c20b99d9811d78fda9e6a5f88decc1fda7325bf9a2e  nightmare_core-1.20.1-0.8.29.jar
 ```
 
 `libs/curios-forge-5.14.1+1.20.1.jar`、`libs/geckolib-forge-1.20.1-4.8.3.jar`、`libs/jei-1.20.1-forge-15.20.0.130.jar`、`libs/kubejs-forge-2001.6.5-build.16.jar` 和 `libs/rhino-forge-2001.2.3-build.10.jar` 仅作为本地编译/测试依赖，不会被放进模组 jar，也不会随模组分发。Curios、GeckoLib 为硬前置；JEI 与 KubeJS 为可选前置。
@@ -736,6 +738,7 @@ b0d2aa3b88170808366667bc12a1f85cbd083617d286f6de7828abfe240d09a8  nightmare_core
 - **0.8.24-fix 旧修饰清理**：旧 +3 永久修饰在无梦核时收起为 0 槽，有梦核时清理后保持 3 槽。
 - **0.8.24-fix 模型下移**：梦魇之眸 GeckoLib 渲染在 `preRender` 中沿 Y 轴平移 `-0.3` 格，编译与服务端加载通过。
 - **0.8.25 梦魇之颅模型**：`nightmare_skull.geo.json` 解析为 51 根骨骼 / 294 个立方体，贴图 128×128 与几何描述一致；动画文件包含 `idle`（2.4 秒）/ `walk`（0.8 秒）/ `attack`（1.0 秒）且引用的骨骼全部存在；`ClientEvents` 将 `ashen_nightmare` 注册到 `NightmareSkullGeoRenderer`，服务端加载 `Done`、无资源报错。
+- **0.8.29 梦魇之影放大**：`NightmareShadowGeoRenderer.MODEL_SCALE` 由 `0.55F` 改为 `0.825F`（0.55 × 1.5）；模型高度约 1.95 → 2.92 格、宽度约 0.80 → 1.20 格，仅客户端渲染缩放变化，碰撞箱与数值不变。
 - **0.8.28 梦魇之影模型**：`nightmare_shadow.geo.json` 为 21 根骨骼 / 106 个立方体，贴图 64×64；动画 `idle` 3.6 秒、`walk` 1.6 秒、`attack` 1.45 秒、`hurt` 0.74 秒，引用的骨骼全部存在；`ClientEvents` 将 `vigil_nightmare` 注册到 `NightmareShadowGeoRenderer`（0.55 倍缩放）。
 - **0.8.28 梦魇之影无声**：服务端实测创建/生成/受击成功（`interval=20 normalDamage=3.0 maxHealth=20.0 speed=0.345`）；反射调用 `getAmbientSound` / `getHurtSound` / `getDeathSound` 均返回 `null`，`getSoundVolume()` 为 `0.0`，`playSound` 两个重载调用不抛异常。
 - 0.8.28 打包上述内容；服务器正常加载，无数据包解析错误。
