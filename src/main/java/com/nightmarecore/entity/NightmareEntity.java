@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -232,6 +233,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         if (hit && isShadow() && !this.level().isClientSide) {
             this.triggerAnim("attack", "shadow_attack");
         }
+        if (hit && isHand() && !this.level().isClientSide) {
+            this.triggerAnim("attack", "hand_attack");
+        }
         if (hit && isHand() && target instanceof LivingEntity living) {
             var effect = this.getRandom().nextBoolean() ? MobEffects.POISON : MobEffects.WITHER;
             living.addEffect(new MobEffectInstance(effect, Config.HAND_EFFECT_DURATION_TICKS.get(), 0));
@@ -242,8 +246,12 @@ public class NightmareEntity extends Zombie implements GeoEntity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
-        if (hurt && isShadow() && this.isAlive() && !this.level().isClientSide) {
-            this.triggerAnim("attack", "shadow_hurt");
+        if (hurt && this.isAlive() && !this.level().isClientSide) {
+            if (isShadow()) {
+                this.triggerAnim("attack", "shadow_hurt");
+            } else if (isHand()) {
+                this.triggerAnim("attack", "hand_hurt");
+            }
         }
         return hurt;
     }
@@ -325,6 +333,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         if (isHeart()) {
             return ModSounds.NIGHTMARE_HEART_IDLE.get();
         }
+        if (isHand()) {
+            return SoundEvents.SPIDER_AMBIENT;
+        }
         if (isShadow()) {
             return null;
         }
@@ -342,6 +353,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         if (isHeart()) {
             return ModSounds.NIGHTMARE_HEART_HURT.get();
         }
+        if (isHand()) {
+            return SoundEvents.SPIDER_HURT;
+        }
         if (isShadow()) {
             return null;
         }
@@ -358,6 +372,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         }
         if (isHeart()) {
             return ModSounds.NIGHTMARE_HEART_DEATH.get();
+        }
+        if (isHand()) {
+            return SoundEvents.SPIDER_DEATH;
         }
         if (isShadow()) {
             return null;
@@ -386,9 +403,15 @@ public class NightmareEntity extends Zombie implements GeoEntity {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        if (!isShadow()) {
-            super.playStepSound(pos, state);
+        if (isShadow()) {
+            return;
         }
+        if (isHand()) {
+            // Use the vanilla spider step sound for the crawling hand.
+            this.playSound(SoundEvents.SPIDER_STEP, 0.15F, 1.0F);
+            return;
+        }
+        super.playStepSound(pos, state);
     }
 
     @Override
@@ -400,6 +423,12 @@ public class NightmareEntity extends Zombie implements GeoEntity {
             }
             if (isShadow()) {
                 // Nightmare Shadow: idle loop while standing, walk loop while moving.
+                return state.setAndContinue(state.isMoving()
+                        ? RawAnimation.begin().thenLoop("walk")
+                        : RawAnimation.begin().thenLoop("idle"));
+            }
+            if (isHand()) {
+                // Crawling hand: idle loop while standing, walk loop while moving.
                 return state.setAndContinue(state.isMoving()
                         ? RawAnimation.begin().thenLoop("walk")
                         : RawAnimation.begin().thenLoop("idle"));
@@ -419,7 +448,9 @@ public class NightmareEntity extends Zombie implements GeoEntity {
                 .triggerableAnim("bite", RawAnimation.begin().thenPlay("bite"))
                 .triggerableAnim("skull_attack", RawAnimation.begin().thenPlay("attack"))
                 .triggerableAnim("shadow_attack", RawAnimation.begin().thenPlay("attack"))
-                .triggerableAnim("shadow_hurt", RawAnimation.begin().thenPlay("hurt")));
+                .triggerableAnim("shadow_hurt", RawAnimation.begin().thenPlay("hurt"))
+                .triggerableAnim("hand_attack", RawAnimation.begin().thenPlay("attack"))
+                .triggerableAnim("hand_hurt", RawAnimation.begin().thenPlay("hurt")));
     }
 
     @Override

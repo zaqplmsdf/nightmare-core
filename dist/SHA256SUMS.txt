@@ -1,1 +1,1 @@
-ce2a35de3944a4bceac38c20b99d9811d78fda9e6a5f88decc1fda7325bf9a2e  nightmare_core-1.20.1-0.8.29.jar
+9fe23f750e3712d746dd9ba623ece056e5ad4b9754d70ff69e2da9782b2f8af1  nightmare_core-1.20.1-0.8.30.jar

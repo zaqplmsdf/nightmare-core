@@ -6,6 +6,8 @@
 
 > 设计核心：**梦核本身不加不减任何属性，只施加七重诅咒。** 玩家可以用最多三件赐福压制三项诅咒，或换取属性/功能，其余诅咒继续生效。
 
+> **0.8.30**：梦魇之手（`hollow_nightmare`）由原版僵尸占位模型替换为 GeckoLib「用手指走路的露骨断手」模型：20 根骨骼 / 67 个立方体、128×128 贴图，接入 `idle`（3.2 秒）/ `walk`（1.04 秒）/ `attack`（1.6 秒）/ `hurt`（0.56 秒）四套动画。音效直接改用原版蜘蛛：待机 `SPIDER_AMBIENT`、受击 `SPIDER_HURT`、死亡 `SPIDER_DEATH`、脚步 `SPIDER_STEP`。至此五种梦魇全部使用 GeckoLib 模型，未使用的僵尸占位渲染器已移除。
+>
 > **0.8.29**：梦魇之影渲染模型在 0.8.28 的 0.55 倍基础上**放大 1.5 倍**，缩放改为 **0.825**（约 1.95 格 → 约 2.92 格高、约 1.20 格宽）；碰撞箱、属性、动画与无声设定均保持不变。
 >
 > **0.8.28**：梦魇之影（`vigil_nightmare`）由原版僵尸占位模型替换为 GeckoLib 模型：21 根骨骼 / 106 个立方体、64×64 贴图，接入 `idle`（3.6 秒）/ `walk`（1.6 秒）/ `attack`（1.45 秒）/ `hurt`（0.74 秒）四套动画；模型按 0.55 倍缩放以匹配僵尸尺寸碰撞箱。梦魇之影改为**完全无声**：待机/受击/死亡音效为空，`getSoundVolume()` 返回 0，并屏蔽 `playSound` 与脚步声。
@@ -51,14 +53,14 @@
 | Minecraft | 1.20.1 |
 | Forge | 47.4.9（建议 47.4.x） |
 | Curios | 5.14.1+1.20.1（必需） |
-| GeckoLib | 4.8.3+1.20.1（必需，梦魇之眸 / 颅 / 心 / 影模型与动画） |
+| GeckoLib | 4.8.3+1.20.1（必需，五种梦魇的模型与动画） |
 | JEI | 15.20.0+1.20.1（可选，工坊配方查看） |
 | KubeJS | 2001.6.5+（可选，配方联动；需 Architectury/Rhino） |
 | Java | 17 |
 
 ## 安装
 
-1. 将 `nightmare_core-1.20.1-0.8.29.jar` 放入整合包的 `mods/`。
+1. 将 `nightmare_core-1.20.1-0.8.30.jar` 放入整合包的 `mods/`。
 2. 确保 `curios-forge-5.14.1+1.20.1.jar` 或更高兼容版本也在 `mods/`。
 3. 确保 `geckolib-forge-1.20.1-4.8.3.jar` 或更高兼容版本也在 `mods/`。
 4. 可选：安装 JEI 15.20.0+ 以查看梦魇工坊配方。
@@ -304,7 +306,7 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 | `rift_nightmare` | 梦魇之眸 | 距离 >4 格时发射慢速无重力弹射物，近距离近战 | 30% | GeckoLib「梦魇之眸」模型 |
 | `ashen_nightmare` | 梦魇之颅 | 近战重击，基础生命 ×1.6，伤害 ×1.4，每 2 秒一击 | 25% | GeckoLib「寄生体 Parasitic Pod v2」模型 |
 | `vigil_nightmare` | 梦魇之影 | 近战，移速 ×1.5；无附魔武器伤害 -40% | 20% | GeckoLib「暗影」模型 |
-| `hollow_nightmare` | 梦魇之手 | 近战，攻击附加中毒或凋灵 | 20% | 原版僵尸（占位） |
+| `hollow_nightmare` | 梦魇之手 | 近战，攻击附加中毒或凋灵 | 20% | GeckoLib「断手」模型 |
 | `tidal_nightmare` | 梦魇之心 | 无法移动；存活时 16 格内其他梦魇免疫伤害 | 5% | GeckoLib「Crimson Flesh Organism」模型 |
 
 基础属性仍然允许通过 `nightmares.*` 统一配置；默认值与原版僵尸一致：
@@ -365,7 +367,7 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
   - `bite`：近战啃咬攻击
   - `move`：移动与待机循环
 - 原始 `riven_eyeball.animation.json` 使用完整键名，已统一规范为 GeckoLib 控制器使用的短名 `glare` / `bite` / `move`。
-- 使用 GeckoLib 4.8.3 驱动；梦魇之颅、梦魇之心与梦魇之影同样使用 GeckoLib 模型，仅梦魇之手仍使用僵尸模型占位。
+- 使用 GeckoLib 4.8.3 驱动；五种梦魇现已全部使用 GeckoLib 模型，僵尸占位渲染器已移除。
 - 近距离时梦魇之眸改用近战 AI，并触发 `bite`；距离较远时触发 `glare` 并发射弹射物。
 - 0.8.10 已重新复制模型、纹理和动画资源，并通过 GeckoLib `GeoModel` + `GeoEntityRenderer` 加载。
 
@@ -400,7 +402,15 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 - 模型类：`NightmareShadowGeoModel`；渲染器：`NightmareShadowGeoRenderer`
 - 动画：`idle`（3.6 秒循环）、`walk`（1.6 秒循环，移动时由 `state.isMoving()` 切换）、`attack`（1.45 秒，命中时由 `shadow_attack` 触发）、`hurt`（0.74 秒，受击时由 `shadow_hurt` 触发）
 - 模型原始高度约 3.54 格；0.8.28 按 0.55 倍缩放（约 1.95 格高），0.8.29 放大 1.5 倍至 **0.825 倍**（约 2.92 格高、约 1.20 格宽）；实体碰撞箱仍为僵尸尺寸（0.6×1.95），未随模型放大
-- 仅梦魇之手仍使用僵尸模型占位。
+
+**梦魇之手**（`hollow_nightmare`）使用 GeckoLib「用手指走路的露骨断手」模型（0.8.30 起）：
+
+- 模型：`assets/nightmare_core/geo/nightmare_hand.geo.json`（源文件 `v1.geo.json`，20 根骨骼 / 67 个立方体）
+- 纹理：`assets/nightmare_core/textures/entity/nightmare_hand.png`（128×128，源文件 `v1.png`）
+- 动画：`assets/nightmare_core/animations/nightmare_hand.animation.json`（源文件 `v1.animation.json`）
+- 模型类：`NightmareHandGeoModel`；渲染器：`NightmareHandGeoRenderer`（按导出尺寸 1:1 渲染）
+- 动画：`idle`（3.2 秒循环）、`walk`（1.04 秒循环，移动时由 `state.isMoving()` 切换）、`attack`（1.6 秒，命中时由 `hand_attack` 触发）、`hurt`（0.56 秒，受击时由 `hand_hurt` 触发）
+- 至 0.8.30，五种梦魇全部使用 GeckoLib 模型；原 `NightmareRenderer` 僵尸占位渲染器已删除。
 
 ### 撕咬时序与飞行
 
@@ -458,6 +468,17 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 
 - 梦魇之影**不播放任何音效**：`getAmbientSound` / `getHurtSound` / `getDeathSound` 均返回 `null`，`getSoundVolume()` 返回 `0.0`，并重写 `playSound`（两个重载）与 `playStepSound` 为空操作。
 - 因此待机、受击、死亡、攻击、脚步声都不会发出声音，也不依赖原版僵尸音效。
+
+### 梦魇之手音效（原版蜘蛛）
+
+| 触发 | 原版音效事件 |
+| --- | --- |
+| 待机环境音 | `SoundEvents.SPIDER_AMBIENT` |
+| 受击 | `SoundEvents.SPIDER_HURT` |
+| 死亡 | `SoundEvents.SPIDER_DEATH` |
+| 脚步 | `SoundEvents.SPIDER_STEP`（0.15 音量，与蜘蛛一致） |
+
+- 直接引用原版 `minecraft:entity.spider.*` 音效，不新增音频文件；攻击命中没有独立音效（与原版蜘蛛一致）。
 
 ### 名称与村民
 
@@ -668,12 +689,12 @@ $env:JAVA_HOME = 'D:\java\java17'
 .\gradlew.bat build
 ```
 
-产物：`build/libs/nightmare_core-1.20.1-0.8.29.jar`。
+产物：`build/libs/nightmare_core-1.20.1-0.8.30.jar`。
 
 仓库中的 `dist/` 已放置构建完成的 jar 和 `SHA256SUMS.txt`，可以直接分发：
 
 ```
-ce2a35de3944a4bceac38c20b99d9811d78fda9e6a5f88decc1fda7325bf9a2e  nightmare_core-1.20.1-0.8.29.jar
+9fe23f750e3712d746dd9ba623ece056e5ad4b9754d70ff69e2da9782b2f8af1  nightmare_core-1.20.1-0.8.30.jar
 ```
 
 `libs/curios-forge-5.14.1+1.20.1.jar`、`libs/geckolib-forge-1.20.1-4.8.3.jar`、`libs/jei-1.20.1-forge-15.20.0.130.jar`、`libs/kubejs-forge-2001.6.5-build.16.jar` 和 `libs/rhino-forge-2001.2.3-build.10.jar` 仅作为本地编译/测试依赖，不会被放进模组 jar，也不会随模组分发。Curios、GeckoLib 为硬前置；JEI 与 KubeJS 为可选前置。
@@ -738,6 +759,9 @@ ce2a35de3944a4bceac38c20b99d9811d78fda9e6a5f88decc1fda7325bf9a2e  nightmare_core
 - **0.8.24-fix 旧修饰清理**：旧 +3 永久修饰在无梦核时收起为 0 槽，有梦核时清理后保持 3 槽。
 - **0.8.24-fix 模型下移**：梦魇之眸 GeckoLib 渲染在 `preRender` 中沿 Y 轴平移 `-0.3` 格，编译与服务端加载通过。
 - **0.8.25 梦魇之颅模型**：`nightmare_skull.geo.json` 解析为 51 根骨骼 / 294 个立方体，贴图 128×128 与几何描述一致；动画文件包含 `idle`（2.4 秒）/ `walk`（0.8 秒）/ `attack`（1.0 秒）且引用的骨骼全部存在；`ClientEvents` 将 `ashen_nightmare` 注册到 `NightmareSkullGeoRenderer`，服务端加载 `Done`、无资源报错。
+- **0.8.30 梦魇之手模型**：`nightmare_hand.geo.json` 为 20 根骨骼 / 67 个立方体，贴图 128×128；动画 `idle` 3.2 秒、`walk` 1.04 秒、`attack` 1.6 秒、`hurt` 0.56 秒，引用的骨骼全部存在；`ClientEvents` 将 `hollow_nightmare` 注册到 `NightmareHandGeoRenderer`，并移除原版僵尸占位渲染器。
+- **0.8.30 梦魇之手音效**：服务端实测待机=`minecraft:entity.spider.ambient`、受击=`minecraft:entity.spider.hurt`、死亡=`minecraft:entity.spider.death`，音量 1.0；脚步使用 `SPIDER_STEP`（0.15 音量，与蜘蛛一致）；实体创建/生成/受击成功（`interval=20 normalDamage=3.0 maxHealth=20.0 speed=0.23`）。
+- 0.8.30 打包上述内容；服务器正常加载，无数据包解析错误。
 - **0.8.29 梦魇之影放大**：`NightmareShadowGeoRenderer.MODEL_SCALE` 由 `0.55F` 改为 `0.825F`（0.55 × 1.5）；模型高度约 1.95 → 2.92 格、宽度约 0.80 → 1.20 格，仅客户端渲染缩放变化，碰撞箱与数值不变。
 - **0.8.28 梦魇之影模型**：`nightmare_shadow.geo.json` 为 21 根骨骼 / 106 个立方体，贴图 64×64；动画 `idle` 3.6 秒、`walk` 1.6 秒、`attack` 1.45 秒、`hurt` 0.74 秒，引用的骨骼全部存在；`ClientEvents` 将 `vigil_nightmare` 注册到 `NightmareShadowGeoRenderer`（0.55 倍缩放）。
 - **0.8.28 梦魇之影无声**：服务端实测创建/生成/受击成功（`interval=20 normalDamage=3.0 maxHealth=20.0 speed=0.345`）；反射调用 `getAmbientSound` / `getHurtSound` / `getDeathSound` 均返回 `null`，`getSoundVolume()` 为 `0.0`，`playSound` 两个重载调用不抛异常。
@@ -780,7 +804,7 @@ ce2a35de3944a4bceac38c20b99d9811d78fda9e6a5f88decc1fda7325bf9a2e  nightmare_core
 - `灰烬余烬 / 潮汐之泪 / 裂隙碎片 / 守夜之眼 / 空壳残片`：五种梦魇专属材料图标。
 - `余烬王冠 / 潮汐吊坠 / 裂隙之瞳 / 守夜提灯 / 空壳护符`：五件基础属性/功能赐福图标。
 - `深渊王冠 / 虚空护手 / 命运骰子`：三件强力数值/机制赐福图标。
-- `梦魇`：梦魇之眸、梦魇之颅、梦魇之心、梦魇之影使用 GeckoLib 模型，仅梦魇之手暂时使用原版僵尸模型。
+- `梦魇`：五种梦魇（眸、颅、心、影、手）全部使用 GeckoLib 模型与动画。
 - `精神失常`：状态效果图标位于 `assets/nightmare_core/textures/mob_effect/insanity.png`。
 
 四张原始图在 `design/source/` 中保留；空槽图标为适配 Curios 深色界面做了轻微提亮，其余物品图标由 `tools/generate_assets.py` 生成。重新生成：
@@ -799,9 +823,9 @@ python tools/generate_data.py
 - 取核心后赐福不会被 Curios 销毁；tick 检查会把它们退回背包。建议在安全位置使用余烬之刃。
 - 同种赐福不可重复；通过命令强行放入的重复项会在最多 1 秒内被服务器退回。
 - 生存模式无法通过 Curios 界面取下核心；创造模式保留管理员取下途径。
-- 睡眠梦魇使用五种独立自定义实体类型；梦魇之眸、梦魇之颅、梦魇之心、梦魇之影使用 GeckoLib 模型，仅梦魇之手暂时套用原版僵尸模型，其他模组对僵尸的强化/削弱可能同时生效。
+- 睡眠梦魇使用五种独立自定义实体类型；五种梦魇全部使用 GeckoLib 模型，其他模组对僵尸的强化/削弱不再影响模型表现。
 - 梦魇默认属性与原版僵尸一致，并全部可在配置中修改；旧的 200 生命/12-18 伤害/0.8 格每秒不再是默认值。
-- 梦魇之眸、梦魇之颅、梦魇之心、梦魇之影使用 GeckoLib 自定义模型与动画，仅梦魇之手仍为僵尸占位模型。
+- 五种梦魇全部使用 GeckoLib 自定义模型与动画；梦魇之影完全无声，梦魇之手使用原版蜘蛛音效。
 - 梦魇刷怪蛋支持五种实体，可在创造物品栏或 `/give` 中获取。
 - 七重诅咒与三赐福槽的取舍是刻意设计的；祝福袋只给随机一级饰品，不保证能拿到想压制的诅咒对应件。
 - 生命回复上限按当前最大生命值计算；梦核不再改变最大生命值，0 级上限为基础 20 的 10%（2 点），余烬心室是主要解法。
