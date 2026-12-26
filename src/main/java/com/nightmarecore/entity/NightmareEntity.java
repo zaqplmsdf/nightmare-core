@@ -47,6 +47,11 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class NightmareEntity extends Zombie implements GeoEntity {
 
     public static final String NIGHTMARE_TAG = "nightmare_core:nightmare";
+    /** Floating eye: roughly a 1-block cube around the ~1.05-block model. */
+    public static final float EYE_HITBOX_SIZE = 1.0F;
+    /** Skull and heart use the normal zombie width but only a 1-block height. */
+    public static final float SHORT_VARIANT_WIDTH = 0.6F;
+    public static final float SHORT_VARIANT_HEIGHT = 1.0F;
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private int biteTicks;
     @Nullable
@@ -84,8 +89,10 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         if (damage != null) {
             damage.setBaseValue(damageFor(level.getDifficulty()));
         }
-        if (isEye()) {
+        if (isEye() || isSkull() || isHeart()) {
             this.refreshDimensions();
+        }
+        if (isEye()) {
             this.setNoGravity(true);
             this.navigation = new FlyingPathNavigation(this, level);
         }
@@ -159,10 +166,13 @@ public class NightmareEntity extends Zombie implements GeoEntity {
         }
 
         ServerLevel serverLevel = (ServerLevel) this.level();
-        if (isEye()) {
-            if (this.getBbWidth() != 0.8F || this.getBbHeight() != 0.8F) {
+        if (isEye() || isSkull() || isHeart()) {
+            EntityDimensions expected = this.getDimensions(this.getPose());
+            if (this.getBbWidth() != expected.width || this.getBbHeight() != expected.height) {
                 this.refreshDimensions();
             }
+        }
+        if (isEye()) {
             this.tickBite();
             this.updateFlight();
         }
@@ -306,7 +316,30 @@ public class NightmareEntity extends Zombie implements GeoEntity {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return isEye() ? EntityDimensions.scalable(0.8F, 0.8F) : super.getDimensions(pose);
+        if (isEye()) {
+            return EntityDimensions.scalable(EYE_HITBOX_SIZE, EYE_HITBOX_SIZE);
+        }
+        if (isSkull() || isHeart()) {
+            return EntityDimensions.scalable(SHORT_VARIANT_WIDTH, SHORT_VARIANT_HEIGHT);
+        }
+        return super.getDimensions(pose);
+    }
+
+    /**
+     * Zombie hard-codes a 1.74-block eye height for adults, which is far above
+     * the 1-block hitboxes of the eye, skull and heart. Use the visual centres
+     * of those models instead (the eye's iris sits at ~0.5 blocks after its
+     * renderer offset).
+     */
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
+        if (isEye() || isHeart()) {
+            return 0.5F;
+        }
+        if (isSkull()) {
+            return 0.65F;
+        }
+        return super.getStandingEyeHeight(pose, dimensions);
     }
 
     @Override

@@ -11,10 +11,11 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class NightmareEyeGeoRenderer extends GeoEntityRenderer<NightmareEntity> {
 
     /**
-     * The animated eyeball floats slightly above its 0.8-block hitbox; lower the
-     * rendered model by 0.3 blocks so it visually sits inside the entity.
+     * The GeckoLib eyeball's raw vertical bounds are about 0.22–1.28 blocks.
+     * Shifting it down 0.25 blocks centers the ~1.06-block-tall model inside
+     * the 1×1×1 hitbox (the old 0.8×0.8 hitbox used a -0.3 offset).
      */
-    private static final double MODEL_Y_OFFSET = -0.3D;
+    private static final double MODEL_Y_OFFSET = -0.25D;
 
     public NightmareEyeGeoRenderer(EntityRendererProvider.Context context) {
         super(context, new NightmareEyeGeoModel());

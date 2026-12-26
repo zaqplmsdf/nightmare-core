@@ -47,9 +47,14 @@ public final class ModEntities {
 
     private static RegistryObject<EntityType<NightmareEntity>> register(String name) {
         boolean eye = "rift_nightmare".equals(name);
+        boolean shortBody = "ashen_nightmare".equals(name) || "tidal_nightmare".equals(name);
+        float width = eye ? NightmareEntity.EYE_HITBOX_SIZE
+                : shortBody ? NightmareEntity.SHORT_VARIANT_WIDTH : 0.6F;
+        float height = eye ? NightmareEntity.EYE_HITBOX_SIZE
+                : shortBody ? NightmareEntity.SHORT_VARIANT_HEIGHT : 1.95F;
         return ENTITY_TYPES.register(name, () -> EntityType.Builder
                 .of(NightmareEntity::new, MobCategory.MONSTER)
-                .sized(eye ? 0.8F : 0.6F, eye ? 0.8F : 1.95F)
+                .sized(width, height)
                 .clientTrackingRange(10)
                 .build(new ResourceLocation(NightmareCore.MOD_ID, name).toString()));
     }
