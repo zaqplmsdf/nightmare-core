@@ -81,7 +81,7 @@ public final class Config {
                 .translation("nightmare_core.config.chance_per_luck")
                 .defineInRange("chancePerLuckLevel", 5.0D, 0.0D, 100.0D);
         CHARM_BONUS_PERCENT = builder
-                .comment("佩戴「猎梦之眼」时额外增加的概率（百分比）。",
+                .comment("佩戴「明视」时额外增加的概率（百分比）。",
                         "同种赐福只能佩戴一件，因此该加成最多生效一次。")
                 .translation("nightmare_core.config.charm_bonus")
                 .defineInRange("charmBonusPercent", 5.0D, 0.0D, 100.0D);
@@ -138,7 +138,7 @@ public final class Config {
                 .translation("nightmare_core.config.sleep_spawn_chance")
                 .defineInRange("sleepSpawnChancePercent", 10.0D, 0.0D, 100.0D);
         BLESSING_BAG_CHANCE_PERCENT = builder
-                .comment("击败梦魇后掉落祝福袋的概率（百分比）。")
+                .comment("击败梦魇后掉落赐福瓶的概率（百分比）。")
                 .translation("nightmare_core.config.blessing_bag_chance")
                 .defineInRange("blessingBagChancePercent", 10.0D, 0.0D, 100.0D);
 

@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.world.item.Item;
 
 /**
- * Trinket tiers used by the Blessing Bag and the Nightmare Altar.
+ * Trinket tiers used by the Blessing Bottle and the Nightmare Altar.
  * The Nightmare Core and tools are intentionally not part of this list.
  */
 public final class TrinketTier {
