@@ -259,6 +259,7 @@
   "jei.nightmare_core.forging": "Nightmare Altar Forging",
   "jei.nightmare_core.fuel_cost": "Fuel: %s fragments",
   "jei.nightmare_core.forge_time": "Forging time: %s ticks (%s s)",
+  "jei.nightmare_core.ingredient_count": "Required count: %s",
   "tooltip.nightmare_core.nightmare_forge": "Nightmare Altar: uses Nightmare Fragments as fuel to forge trinkets from materials.",
   "tooltip.nightmare_core.trinket_tier": "Tier %s Trinket",
   "item.nightmare_core.moonlit_charm": "Moonlit Charm",

@@ -1,11 +1,17 @@
 package com.nightmarecore.integration;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.nightmarecore.NightmareCore;
 import com.nightmarecore.recipe.NightmareForgeRecipe;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
 import dev.latvian.mods.kubejs.item.InputItem;
 import dev.latvian.mods.kubejs.item.OutputItem;
+import dev.latvian.mods.kubejs.recipe.RecipeJS;
 import dev.latvian.mods.kubejs.recipe.RecipeKey;
+import dev.latvian.mods.kubejs.recipe.component.RecipeComponent;
+import dev.latvian.mods.kubejs.recipe.component.RecipeComponentWithParent;
 import dev.latvian.mods.kubejs.recipe.component.ItemComponents;
 import dev.latvian.mods.kubejs.recipe.component.NumberComponent;
 import dev.latvian.mods.kubejs.recipe.schema.RecipeSchema;
@@ -30,8 +36,37 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class NightmareKubeJSPlugin extends KubeJSPlugin {
 
+    /**
+     * KubeJS's stock INPUT_ARRAY writes only the ingredient and discards InputItem.count. This
+     * component keeps the normal item/tag reading while writing counted inputs in the same wrapper
+     * shape as InputItem.toJsonJS(false): {"count":N,"ingredient":{...}} for counts above one.
+     */
+    private static final RecipeComponent<InputItem[]> COUNTED_INPUT_ARRAY =
+            new RecipeComponentWithParent<InputItem[]>() {
+                @Override
+                public RecipeComponent<InputItem[]> parentComponent() {
+                    return ItemComponents.INPUT_ARRAY;
+                }
+
+                @Override
+                public JsonElement write(RecipeJS recipe, InputItem[] value) {
+                    JsonArray array = new JsonArray();
+                    for (InputItem item : value) {
+                        if (item.count <= 1) {
+                            array.add(item.ingredient.toJson());
+                        } else {
+                            JsonObject wrapped = new JsonObject();
+                            wrapped.addProperty("count", item.count);
+                            wrapped.add("ingredient", item.ingredient.toJson());
+                            array.add(wrapped);
+                        }
+                    }
+                    return array;
+                }
+            };
+
     private static final RecipeKey<InputItem[]> INGREDIENTS =
-            ItemComponents.INPUT_ARRAY.key("ingredients");
+            COUNTED_INPUT_ARRAY.key("ingredients");
     private static final RecipeKey<Integer> FRAGMENT_COST =
             NumberComponent.INT.key("fragment_cost");
     private static final RecipeKey<OutputItem> RESULT =

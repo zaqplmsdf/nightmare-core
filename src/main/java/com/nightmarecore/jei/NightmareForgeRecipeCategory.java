@@ -74,8 +74,16 @@ public class NightmareForgeRecipeCategory implements IRecipeCategory<NightmareFo
         for (int i = 0; i < ingredients.size(); i++) {
             int col = i % 3;
             int row = i / 3;
+            int ingredientIndex = i;
             builder.addSlot(RecipeIngredientRole.INPUT, 1 + col * 18, 1 + row * 18)
-                    .addIngredients(ingredients.get(i));
+                    .addIngredients(ingredients.get(i))
+                    .addTooltipCallback((slot, tooltip) -> {
+                        int required = recipe.getIngredientCount(ingredientIndex);
+                        if (required > 1) {
+                            tooltip.add(Component.translatable(
+                                    "jei.nightmare_core.ingredient_count", required));
+                        }
+                    });
         }
         builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 58, 36)
                 .addItemStack(new ItemStack(ModItems.NIGHTMARE_FRAGMENT.get(), recipe.getFragmentCost()))

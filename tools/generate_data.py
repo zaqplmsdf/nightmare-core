@@ -26,6 +26,7 @@ LEGACY_TRINKETS = [
 ]
 
 # name: (ingredients, fragment cost)
+# Each ingredient is either "namespace:item_id" (count 1) or ("namespace:item_id", count).
 FORGING_RECIPES = {
     # Tier 1: five basic attribute trinkets. Fuel 16.
     "moonlit_charm": (["nightmare_core:ashen_cinder", "minecraft:glowstone_dust", "minecraft:gold_ingot", "minecraft:white_wool"], 16),
@@ -60,6 +61,15 @@ FORGING_RECIPES = {
 
 def item(value):
     return {"item": value}
+
+
+def forge_ingredient(value):
+    if isinstance(value, tuple):
+        item_id, count = value
+        if count <= 1:
+            return item(item_id)
+        return {"count": count, "ingredient": item(item_id)}
+    return item(value)
 
 
 def shaped(recipe_id, pattern, key, unlock_item):
@@ -106,7 +116,7 @@ def shapeless(recipe_id, ingredients, result_item, count, unlock_item):
 def write_forging(recipe_id, ingredients, fragment_cost, forge_time=DEFAULT_FORGE_TIME):
     recipe = {
         "type": "nightmare_core:forging",
-        "ingredients": [item(value) for value in ingredients],
+        "ingredients": [forge_ingredient(value) for value in ingredients],
         "fragment_cost": fragment_cost,
         "forge_time": forge_time,
         "result": {"item": f"nightmare_core:{recipe_id}"},

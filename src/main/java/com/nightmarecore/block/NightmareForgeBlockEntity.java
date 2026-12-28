@@ -168,12 +168,22 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     }
 
     private void craft(NightmareForgeRecipe recipe) {
+        int[] requiredCounts = recipe.matchInputCounts(this);
+        if (requiredCounts == null) {
+            return;
+        }
         if (!this.consumeFuel(recipe.getFragmentCost())) {
             return;
         }
-        for (int slot = INPUT_START; slot < INPUT_START + INPUT_COUNT; slot++) {
-            if (!this.getItem(slot).isEmpty()) {
-                this.removeItem(slot, 1);
+        for (int offset = 0; offset < INPUT_COUNT; offset++) {
+            int required = requiredCounts[offset];
+            if (required <= 0) {
+                continue;
+            }
+            int slot = INPUT_START + offset;
+            ItemStack stack = this.getItem(slot);
+            if (!stack.isEmpty()) {
+                this.removeItem(slot, Math.min(required, stack.getCount()));
             }
         }
 

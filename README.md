@@ -6,6 +6,8 @@
 
 > 设计核心：**梦核本身不加不减任何属性，只施加七重诅咒。** 玩家可以用最多三件赐福压制三项诅咒，或换取属性/功能，其余诅咒继续生效。
 
+> **1.0.2**：梦魇祭坛锻造配方支持**单格材料数量**。每个材料条目可带 `count`（整数，1–64；缺省为 1），要求对应输入格堆叠达到该数量；祭坛匹配与完成扣除均按实际匹配槽位计算，超出所需数量的物品留在槽内。KubeJS 配方支持 `'3x minecraft:iron_ingot'` 或 `Item.of('minecraft:iron_ingot', 3)` 写法，并新增自定义输入数组组件以保留数量；旧的无数量写法与 22 个内置配方保持默认 1。输入项数量大于 1 时，JEI 材料槽悬停提示显示所需数量。
+>
 > **1.0.1**：梦魇祭坛锻造支持按配方配置**锻造时长 `forge_time`**（单位：游戏刻，20 刻 = 1 秒）。默认 **100 刻（5 秒）**，允许范围 **1–72000 刻**；祭坛进度条与完成时间跟随当前配方，切换配方、缺少材料、燃料不足或输出受阻时重置进度。内置 22 个配方显式写入 `forge_time: 100`，保持原有 5 秒时长；旧版 KubeJS 三参数 `event.recipes.nightmare_core.forging(...)` 调用继续使用默认值，第四个参数可设置自定义时长。JEI 产物槽悬停提示显示时长；配方字段、`BlockEntity` 进度与当前配方 ID 均写入 NBT。同步更新的本地可视化编辑器附属可编辑该字段。
 >
 > **1.0.0**：美术与本地化大版本。整体替换新提供的 **32 张物品图标、2 张槽位图标**与 `models/item/ember_blade.json`（父模型由 `generated` 改为 `minecraft:item/handheld`）。七件压制赐福更名并同步重写风味描述：**守夜甲壳→安眠、余烬心室→佑命、裂梦之牙→砺锋、坚岩坠饰→定知、疾影羽饰→醒识、猎梦之眼→明视、回响铃→晓理**；**祝福袋→赐福瓶**（含使用提示、开出消息与配置标签）。内部注册 ID、配方、数值与贴图文件名均保持不变。
@@ -80,7 +82,7 @@
 
 ## 安装
 
-1. 将 `nightmare_core-1.20.1-1.0.1.jar` 放入整合包的 `mods/`。
+1. 将 `nightmare_core-1.20.1-1.0.2.jar` 放入整合包的 `mods/`。
 2. 确保 `curios-forge-5.14.1+1.20.1.jar` 或更高兼容版本也在 `mods/`。
 3. 确保 `geckolib-forge-1.20.1-4.8.3.jar` 或更高兼容版本也在 `mods/`。
 4. 可选：安装 JEI 15.20.0+ 以查看梦魇祭坛配方。
@@ -554,6 +556,7 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 - 左侧燃料罐按 `储量/640` 从下向上填充（使用新贴图里的渐变填充精灵），悬停显示「梦魇值：当前 / 640」。
 - 每次锻造按配方的 `fragment_cost`（16/32/64）从梦魇值储备中扣除；不再在合成时临时从燃料槽取物。
 - 每个配方有独立的锻造时长 `forge_time`（游戏刻，20 刻 = 1 秒；默认 100 刻 = 5 秒，允许 1–72000 刻）。进度按当前匹配配方的时长推进，完成时消耗材料与对应数量的梦魇值。内置 22 个配方均显式使用 `forge_time: 100`，保持原来的 5 秒。
+- 1.0.2 起，每个材料条目可要求多个物品（单格堆叠，数量 1–64；缺省为 1）。输入格必须实际拥有足够数量；匹配会为每个配方材料分配一个不同的非空输入槽，并按匹配结果扣除相应数量。多余的材料留在原槽，不会消耗；内置 22 个配方仍全部为 1 个。
 - 若材料改变、匹配配方切换、燃料不足或输出无法容纳产物，当前进度会重置；剩余材料与产物不会提前扣除/发放。进度、当前配方 ID 和当前时长写入 `BlockEntity` 的 NBT，重新进入世界后继续。
 - 工作方块会掉落内部所有物品；未用完的储存梦魇值**优先转化为梦魇质**掉落（每 10 点 → 1 个梦魇质，每 64 个一组），不足 10 点的余数以梦魇碎片形式掉落。燃料槽里尚未转化的物品仍按原样作为物品掉落。
 
@@ -577,6 +580,7 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 - 可选前置 JEI 15.20.0+。
 - 新增 **梦魇祭坛锻造** 分类，显示 3×3 材料、所需梦魇碎片数量和产物。0.8.32 起燃料提示在燃料槽下方绘制（背景 110×78）；0.8.33 修正背景纹理 UV，改用 `drawableBuilder(...).setTextureSize(110, 78)` 以图片实际尺寸采样，背景按 1:1 显示，槽位框线与 JEI 槽位对齐；0.8.34 起使用新提供的 110×78 JEI 背景（底部带文本框），燃料提示改为在文本框内单行居中（`x=55, y=58`），英文缩短为 `Fuel: %s fragments` 以避免换行溢出。
 - 1.0.1 起，JEI 产物槽悬停提示显示「锻造时长：X 刻（Y 秒）」。
+- 1.0.2 起，JEI 中所需数量大于 1 的材料槽悬停提示会追加「所需数量：N」。
 - 梦魇祭坛方块作为该分类的催化剂显示。
 - 可选 KubeJS 2001.6.5+（需要 Architectury/Rhino）。
 - 已注册 `nightmare_core:forging` 的 KubeJS schema，可这样添加配方：
@@ -584,7 +588,7 @@ Curios 和 GeckoLib 都是硬前置，未安装时游戏会在加载阶段提示
 ```js
 ServerEvents.recipes(event => {
   event.recipes.nightmare_core.forging(
-    ['minecraft:diamond', 'minecraft:nether_star'],
+    ['3x minecraft:iron_ingot', '2x minecraft:gold_ingot'],
     16,
     'minecraft:diamond_sword',
     100
@@ -592,7 +596,7 @@ ServerEvents.recipes(event => {
 })
 ```
 
-第四个参数 `forge_time` 可选，单位为游戏刻（20 刻 = 1 秒）；省略时默认 100 刻。旧的三参数调用完全兼容，已有脚本无需修改。第四参数小于 1 或大于 72000 时，`NightmareForgeRecipe` 会分别钳制到 1 刻或 72000 刻。
+材料数组中的 `'3x minecraft:iron_ingot'` 表示单格需要 3 个物品；也可以写 `Item.of('minecraft:iron_ingot', 3)`。不写数量时默认为 1；数量会被钳制到 1–64，且输入格必须能容纳该数量。第四个参数 `forge_time` 可选，单位为游戏刻（20 刻 = 1 秒）；省略时默认 100 刻。旧的无数量写法与三参数调用完全兼容，已有脚本无需修改。第四参数小于 1 或大于 72000 时，`NightmareForgeRecipe` 会分别钳制到 1 刻或 72000 刻。
 
 ## 获取方式
 
@@ -708,7 +712,7 @@ ServerEvents.recipes(event => {
 
 直接在自己的数据包中使用相同路径覆盖 `data/nightmare_core/recipes/*.json`。如果不想让玩家通过配方书看到，可以同时删除对应的 `data/nightmare_core/advancements/recipes/*.json`。
 
-`nightmare_core:forging` 配方可设置 `forge_time`（整数，游戏刻；省略则为 100，允许 1–72000）：
+`nightmare_core:forging` 配方可设置 `forge_time`（整数，游戏刻；省略则为 100，允许 1–72000）。每个材料条目默认数量为 1；需要多个物品时可写成 KubeJS 输入项包装对象（`count` + `ingredient`）。下面的示例以内置血月护腕配方为基础，仅把铁锭数量改为 3，用于演示格式而非内置数值：
 
 ```json
 {
@@ -716,7 +720,7 @@ ServerEvents.recipes(event => {
   "ingredients": [
     { "item": "nightmare_core:tidal_tear" },
     { "item": "minecraft:redstone_block" },
-    { "item": "minecraft:iron_ingot" },
+    { "count": 3, "ingredient": { "item": "minecraft:iron_ingot" } },
     { "item": "minecraft:leather" }
   ],
   "fragment_cost": 16,
@@ -733,12 +737,12 @@ $env:JAVA_HOME = 'D:\java\java17'
 .\gradlew.bat build
 ```
 
-产物：`build/libs/nightmare_core-1.20.1-1.0.1.jar`。
+产物：`build/libs/nightmare_core-1.20.1-1.0.2.jar`。
 
 仓库中的 `dist/` 已放置构建完成的 jar 和 `SHA256SUMS.txt`，可以直接分发：
 
 ```
-fa84e8dc6e0f95b82eaa65f4a401cffab46a7a4ddc96f2301c505ea864f9d99f  nightmare_core-1.20.1-1.0.1.jar
+14aa5d805bc7bf3b38390fdae73b969fb12012244f8ff3d33f242bd3c0638da2  nightmare_core-1.20.1-1.0.2.jar
 ```
 
 `libs/curios-forge-5.14.1+1.20.1.jar`、`libs/geckolib-forge-1.20.1-4.8.3.jar`、`libs/jei-1.20.1-forge-15.20.0.130.jar`、`libs/kubejs-forge-2001.6.5-build.16.jar` 和 `libs/rhino-forge-2001.2.3-build.10.jar` 仅作为本地编译/测试依赖，不会被放进模组 jar，也不会随模组分发。Curios、GeckoLib 为硬前置；JEI 与 KubeJS 为可选前置。
@@ -746,6 +750,7 @@ fa84e8dc6e0f95b82eaa65f4a401cffab46a7a4ddc96f2301c505ea864f9d99f  nightmare_core
 ## 验证记录
 
 - 在 **Forge 47.4.16** 专用服务器 + **Curios 5.14.1** + **GeckoLib 4.8.3** + **JEI 15.20.0** + **KubeJS 2001.6.5** 上完成生产环境加载测试。
+- **1.0.2 单格材料数量**：隔离 Forge 47.4.16 专用服务器（Curios 5.14.1、GeckoLib 4.8.3、KubeJS 2001.6.5-build.16、Rhino 2001.2.3-build.10、Architectury 9.2.14）上 **32 项断言全部通过**：22 个内置配方加载且全部材料数量仍为 1；KubeJS `'3x minecraft:iron_ingot'`、`Item.of('minecraft:copper_ingot', 4)`、同物品不同数量与无数量写法均加载并保留/默认正确数量；KubeJS 内置 `InputItem[]` 会丢弃数量，因此新增自定义带数量输入数组组件。JSON 的 KubeJS 包装格式、直接 `count` 字段、缺省/越界钳制与网络往返均通过；祭坛以铁 5 + 金 2 的堆叠匹配铁 3 + 金 2 配方，第 5 刻只扣除 3 铁和 2 金，剩余 2 铁，燃料减少 1 点；输入只有 2 铁时配方不匹配且连续 tick 不产出、不扣料；同物品两个槽位按 2/1 倒序仍可回溯匹配并全额消耗；用 `Item.of` 数量配方合成后正确保留多余材料；无数量配方仍按 1 个合成。正式 jar 已移除自测类并完成 `clean build`；JEI 编译通过，但 JEI 材料数量提示与祭坛 GUI 未在真实客户端截图验收。
 - **1.0.1 锻造时长**：在隔离 Forge 47.4.16 专用服务器（Curios 5.14.1、GeckoLib 4.8.3、KubeJS 2001.6.5-build.16、Rhino 2001.2.3-build.10、Architectury 9.2.14）上 **42 项断言全部通过**：22 个内置配方全部加载且 `forge_time=100`；旧三参数 KubeJS 调用加载为默认 100 刻、四参数调用设置 5/7 刻；JSON `forge_time` 缺省/显式/越界、构造器钳制及网络序列化往返均正确；祭坛在 5 刻配方下第 1–4 刻无产物、第 5 刻消耗材料与 1 点燃料并产出；默认 100 刻配方第 99 刻无产物、第 100 刻产出；切换配方时进度从 3/5 重置为 1/7；缺少材料会重置并从 1 重新开始；NBT 保存 `Progress`/`ForgeTime`/`ActiveRecipe`，读档后从 2/5 继续并在第 3 个恢复后的 tick 完成。KubeJS 测试添加 5 条配方、0 失败。正式 jar 已移除自测类并完成 `clean build`；JEI 编译通过，但 JEI 与祭坛 GUI 的时长显示尚未在真实客户端截图验收。
 - Curios 输出 `Loaded 12 curio slots`，`/curios list` 确认槽位类型存在：
   - `nightmare - nightmare_core`
