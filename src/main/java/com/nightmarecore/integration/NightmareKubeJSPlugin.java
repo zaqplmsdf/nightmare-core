@@ -1,6 +1,7 @@
 package com.nightmarecore.integration;
 
 import com.nightmarecore.NightmareCore;
+import com.nightmarecore.recipe.NightmareForgeRecipe;
 import dev.latvian.mods.kubejs.KubeJSPlugin;
 import dev.latvian.mods.kubejs.item.InputItem;
 import dev.latvian.mods.kubejs.item.OutputItem;
@@ -19,9 +20,13 @@ import net.minecraft.resources.ResourceLocation;
  *   event.recipes.nightmare_core.forging(
  *     ['minecraft:diamond', 'minecraft:nether_star'],
  *     16,
- *     'minecraft:diamond_sword'
+ *     'minecraft:diamond_sword',
+ *     200
  *   )
  * })
+ *
+ * The fourth argument, forge_time, is optional and defaults to 100 ticks. Existing three-argument
+ * scripts therefore keep working and use the 5-second pre-1.0.1 duration.
  */
 public class NightmareKubeJSPlugin extends KubeJSPlugin {
 
@@ -31,10 +36,12 @@ public class NightmareKubeJSPlugin extends KubeJSPlugin {
             NumberComponent.INT.key("fragment_cost");
     private static final RecipeKey<OutputItem> RESULT =
             ItemComponents.OUTPUT.key("result");
+    private static final RecipeKey<Integer> FORGE_TIME =
+            NumberComponent.INT.key("forge_time").optional(NightmareForgeRecipe.DEFAULT_FORGE_TIME);
 
     @Override
     public void registerRecipeSchemas(RegisterRecipeSchemasEvent event) {
         event.register(new ResourceLocation(NightmareCore.MOD_ID, "forging"),
-                new RecipeSchema(INGREDIENTS, FRAGMENT_COST, RESULT));
+                new RecipeSchema(INGREDIENTS, FRAGMENT_COST, RESULT, FORGE_TIME));
     }
 }

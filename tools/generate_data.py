@@ -15,6 +15,7 @@ ADVANCEMENTS.mkdir(parents=True, exist_ok=True)
 RECIPE_UNLOCK = "minecraft:recipe_unlocked"
 INVENTORY_CHANGED = "minecraft:inventory_changed"
 FRAGMENT = "nightmare_core:nightmare_fragment"
+DEFAULT_FORGE_TIME = 100
 
 # Old vanilla trinket recipes are intentionally removed. The Forge replaces them.
 LEGACY_TRINKETS = [
@@ -102,11 +103,12 @@ def shapeless(recipe_id, ingredients, result_item, count, unlock_item):
     write_recipe(recipe_id, recipe, unlock_item)
 
 
-def write_forging(recipe_id, ingredients, fragment_cost):
+def write_forging(recipe_id, ingredients, fragment_cost, forge_time=DEFAULT_FORGE_TIME):
     recipe = {
         "type": "nightmare_core:forging",
         "ingredients": [item(value) for value in ingredients],
         "fragment_cost": fragment_cost,
+        "forge_time": forge_time,
         "result": {"item": f"nightmare_core:{recipe_id}"},
     }
     (FORGING / f"{recipe_id}.json").write_text(

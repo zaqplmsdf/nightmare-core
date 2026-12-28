@@ -33,7 +33,6 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     public static final int INPUT_COUNT = 9;
     public static final int OUTPUT_SLOT = 10;
     public static final int SLOT_COUNT = 11;
-    public static final int MAX_PROGRESS = 100;
     /** Maximum stored Nightmare Value (fuel). */
     public static final int MAX_STORED_FUEL = 640;
     /** One Nightmare Matter is worth this much stored Nightmare Value. */
@@ -41,6 +40,8 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int progress;
+    private int forgeTime = NightmareForgeRecipe.DEFAULT_FORGE_TIME;
+    private String activeRecipeId = "";
     private int storedFuel;
     private final LazyOptional<IItemHandler> itemHandler = LazyOptional.of(() -> new InvWrapper(this));
 
@@ -60,20 +61,51 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
 
         Optional<NightmareForgeRecipe> found = level.getRecipeManager()
                 .getRecipeFor(ModRecipes.FORGING_TYPE.get(), this, level);
-        if (found.isEmpty() || !canOutput(found.get().getResult()) || !hasFuel(found.get().getFragmentCost())) {
-            if (this.progress != 0) {
-                this.progress = 0;
-                this.setChanged();
-            }
+        if (found.isEmpty()) {
+            this.resetProgress();
             return;
         }
 
+        NightmareForgeRecipe recipe = found.get();
+        if (!canOutput(recipe.getResult()) || !hasFuel(recipe.getFragmentCost())) {
+            this.resetProgress();
+            return;
+        }
+
+        String recipeId = recipe.getId().toString();
+        if (!recipeId.equals(this.activeRecipeId)) {
+            // Saves from 1.0.0 and earlier have progress but no ActiveRecipe tag. Preserve that
+            // in-flight progress once; any later recipe switch starts from zero.
+            boolean resumingLegacyProgress = this.activeRecipeId.isEmpty() && this.progress > 0;
+            this.activeRecipeId = recipeId;
+            if (!resumingLegacyProgress) {
+                this.progress = 0;
+            }
+        }
+        this.forgeTime = recipe.getForgeTime();
+
         this.progress++;
-        if (this.progress >= MAX_PROGRESS) {
+        if (this.progress >= this.forgeTime) {
             this.progress = 0;
-            this.craft(found.get());
+            this.activeRecipeId = "";
+            this.craft(recipe);
         }
         this.setChanged();
+    }
+
+    private void resetProgress() {
+        boolean changed = false;
+        if (this.progress != 0) {
+            this.progress = 0;
+            changed = true;
+        }
+        if (!this.activeRecipeId.isEmpty()) {
+            this.activeRecipeId = "";
+            changed = true;
+        }
+        if (changed) {
+            this.setChanged();
+        }
     }
 
     private boolean hasFuel(int cost) {
@@ -160,7 +192,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     }
 
     public int getMaxProgress() {
-        return MAX_PROGRESS;
+        return this.forgeTime;
     }
 
     @Override
@@ -173,16 +205,22 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         if (index == 0) {
             return this.progress;
         }
+        if (index == 1) {
+            return this.forgeTime;
+        }
         if (index == 2) {
             return this.storedFuel;
         }
-        return MAX_PROGRESS;
+        return 0;
     }
 
     @Override
     public void set(int index, int value) {
         if (index == 0) {
             this.progress = value;
+        } else if (index == 1) {
+            this.forgeTime = Math.max(NightmareForgeRecipe.MIN_FORGE_TIME,
+                    Math.min(NightmareForgeRecipe.MAX_FORGE_TIME, value));
         } else if (index == 2) {
             this.storedFuel = Math.max(0, Math.min(MAX_STORED_FUEL, value));
         }
@@ -267,6 +305,8 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         super.saveAdditional(tag);
         ContainerHelper.saveAllItems(tag, this.items);
         tag.putInt("Progress", this.progress);
+        tag.putInt("ForgeTime", this.forgeTime);
+        tag.putString("ActiveRecipe", this.activeRecipeId);
         tag.putInt("StoredFuel", this.storedFuel);
     }
 
@@ -275,7 +315,12 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         super.load(tag);
         this.items.clear();
         ContainerHelper.loadAllItems(tag, this.items);
-        this.progress = tag.getInt("Progress");
+        this.progress = Math.max(0, tag.getInt("Progress"));
+        this.forgeTime = tag.contains("ForgeTime")
+                ? Math.max(NightmareForgeRecipe.MIN_FORGE_TIME,
+                        Math.min(NightmareForgeRecipe.MAX_FORGE_TIME, tag.getInt("ForgeTime")))
+                : NightmareForgeRecipe.DEFAULT_FORGE_TIME;
+        this.activeRecipeId = tag.getString("ActiveRecipe");
         this.storedFuel = Math.max(0, Math.min(MAX_STORED_FUEL, tag.getInt("StoredFuel")));
     }
 

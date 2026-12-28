@@ -18,6 +18,7 @@
     }
   ],
   "fragment_cost": 32,
+  "forge_time": 100,
   "result": {
     "item": "nightmare_core:bloodpact_ring"
   }

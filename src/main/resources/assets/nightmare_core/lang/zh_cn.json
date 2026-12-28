@@ -258,6 +258,7 @@
   "container.nightmare_core.nightmare_forge": "梦魇祭坛",
   "jei.nightmare_core.forging": "梦魇祭坛锻造",
   "jei.nightmare_core.fuel_cost": "需要 %s 个梦魇碎片",
+  "jei.nightmare_core.forge_time": "锻造时长：%s 刻（%s 秒）",
   "tooltip.nightmare_core.nightmare_forge": "梦魇祭坛：以梦魇碎片为燃料，将材料锻造成饰品。",
   "tooltip.nightmare_core.trinket_tier": "%s 级饰品",
   "item.nightmare_core.moonlit_charm": "月华护符",

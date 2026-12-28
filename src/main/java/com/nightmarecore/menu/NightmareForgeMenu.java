@@ -86,7 +86,7 @@ public class NightmareForgeMenu extends AbstractContainerMenu {
     }
 
     public int getMaxProgress() {
-        return NightmareForgeBlockEntity.MAX_PROGRESS;
+        return Math.max(1, this.data.get(1));
     }
 
     public int getStoredFuel() {

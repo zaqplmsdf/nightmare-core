@@ -23,16 +23,28 @@ import net.minecraft.world.level.Level;
 
 public class NightmareForgeRecipe implements Recipe<Container> {
 
+    /** Ticks required when a recipe does not specify forge_time (the pre-1.0.1 fixed duration). */
+    public static final int DEFAULT_FORGE_TIME = 100;
+    public static final int MIN_FORGE_TIME = 1;
+    public static final int MAX_FORGE_TIME = 72000;
+
     private final ResourceLocation id;
     private final List<Ingredient> ingredients;
     private final int fragmentCost;
+    private final int forgeTime;
     private final ItemStack result;
 
     public NightmareForgeRecipe(ResourceLocation id, List<Ingredient> ingredients,
                                 int fragmentCost, ItemStack result) {
+        this(id, ingredients, fragmentCost, DEFAULT_FORGE_TIME, result);
+    }
+
+    public NightmareForgeRecipe(ResourceLocation id, List<Ingredient> ingredients,
+                                int fragmentCost, int forgeTime, ItemStack result) {
         this.id = id;
         this.ingredients = List.copyOf(ingredients);
         this.fragmentCost = Math.max(1, fragmentCost);
+        this.forgeTime = Math.max(MIN_FORGE_TIME, Math.min(MAX_FORGE_TIME, forgeTime));
         this.result = result.copy();
     }
 
@@ -50,6 +62,11 @@ public class NightmareForgeRecipe implements Recipe<Container> {
 
     public int getFragmentCost() {
         return this.fragmentCost;
+    }
+
+    /** Forging duration in game ticks (20 ticks = 1 second). */
+    public int getForgeTime() {
+        return this.forgeTime;
     }
 
     public ItemStack getResult() {
@@ -124,12 +141,13 @@ public class NightmareForgeRecipe implements Recipe<Container> {
                 ingredients.add(Ingredient.fromJson(element));
             }
             int cost = GsonHelper.getAsInt(json, "fragment_cost", 4);
+            int forgeTime = GsonHelper.getAsInt(json, "forge_time", DEFAULT_FORGE_TIME);
             JsonObject resultJson = GsonHelper.getAsJsonObject(json, "result");
             ItemStack result = new ItemStack(
                     net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(
                             new ResourceLocation(GsonHelper.getAsString(resultJson, "item"))),
                     GsonHelper.getAsInt(resultJson, "count", 1));
-            return new NightmareForgeRecipe(id, ingredients, cost, result);
+            return new NightmareForgeRecipe(id, ingredients, cost, forgeTime, result);
         }
 
         @Override
@@ -140,8 +158,9 @@ public class NightmareForgeRecipe implements Recipe<Container> {
                 ingredients.add(Ingredient.fromNetwork(buf));
             }
             int cost = buf.readVarInt();
+            int forgeTime = buf.readVarInt();
             ItemStack result = buf.readItem();
-            return new NightmareForgeRecipe(id, ingredients, cost, result);
+            return new NightmareForgeRecipe(id, ingredients, cost, forgeTime, result);
         }
 
         @Override
@@ -151,6 +170,7 @@ public class NightmareForgeRecipe implements Recipe<Container> {
                 ingredient.toNetwork(buf);
             }
             buf.writeVarInt(recipe.fragmentCost);
+            buf.writeVarInt(recipe.forgeTime);
             buf.writeItem(recipe.result);
         }
     }

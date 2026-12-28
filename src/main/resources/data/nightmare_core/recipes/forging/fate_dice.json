@@ -21,6 +21,7 @@
     }
   ],
   "fragment_cost": 64,
+  "forge_time": 100,
   "result": {
     "item": "nightmare_core:fate_dice"
   }

@@ -5,6 +5,7 @@ import com.nightmarecore.recipe.NightmareForgeRecipe;
 import com.nightmarecore.registry.ModBlocks;
 import com.nightmarecore.registry.ModItems;
 import java.util.List;
+import java.util.Locale;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -81,7 +82,19 @@ public class NightmareForgeRecipeCategory implements IRecipeCategory<NightmareFo
                 .addTooltipCallback((slot, tooltip) -> tooltip.add(
                         Component.translatable("jei.nightmare_core.fuel_cost", recipe.getFragmentCost())));
         builder.addSlot(RecipeIngredientRole.OUTPUT, 84, 18)
-                .addItemStack(recipe.getResult());
+                .addItemStack(recipe.getResult())
+                .addTooltipCallback((slot, tooltip) -> tooltip.add(Component.translatable(
+                        "jei.nightmare_core.forge_time", recipe.getForgeTime(),
+                        seconds(recipe.getForgeTime()))));
+    }
+
+    private static String seconds(int ticks) {
+        if (ticks % 20 == 0) {
+            return Integer.toString(ticks / 20);
+        }
+        return String.format(Locale.ROOT, "%.2f", ticks / 20.0D)
+                .replaceAll("0+$", "")
+                .replaceAll("\\.$", "");
     }
 
     @Override

@@ -15,6 +15,7 @@
     }
   ],
   "fragment_cost": 16,
+  "forge_time": 100,
   "result": {
     "item": "nightmare_core:bloodmoon_bracer"
   }
