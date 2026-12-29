@@ -6,8 +6,8 @@ import com.nightmarecore.registry.ModBlocks;
 import com.nightmarecore.registry.ModItems;
 import java.util.List;
 import java.util.Locale;
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -74,16 +74,17 @@ public class NightmareForgeRecipeCategory implements IRecipeCategory<NightmareFo
         for (int i = 0; i < ingredients.size(); i++) {
             int col = i % 3;
             int row = i / 3;
-            int ingredientIndex = i;
-            builder.addSlot(RecipeIngredientRole.INPUT, 1 + col * 18, 1 + row * 18)
-                    .addIngredients(ingredients.get(i))
-                    .addTooltipCallback((slot, tooltip) -> {
-                        int required = recipe.getIngredientCount(ingredientIndex);
-                        if (required > 1) {
-                            tooltip.add(Component.translatable(
-                                    "jei.nightmare_core.ingredient_count", required));
-                        }
-                    });
+            IRecipeSlotBuilder slot = builder.addSlot(RecipeIngredientRole.INPUT,
+                            1 + col * 18, 1 + row * 18)
+                    .addIngredients(ingredients.get(i));
+            int required = recipe.getIngredientCount(i);
+            if (required > 1) {
+                // JEI normalizes ingredient ItemStacks to count 1, so a stack
+                // count would not survive. A slot overlay is drawn after the
+                // ingredient and uses the same bottom-right placement as a
+                // vanilla item stack count.
+                slot.setOverlay(new IngredientCountOverlay(required), 0, 0);
+            }
         }
         builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 58, 36)
                 .addItemStack(new ItemStack(ModItems.NIGHTMARE_FRAGMENT.get(), recipe.getFragmentCost()))
@@ -132,5 +133,32 @@ public class NightmareForgeRecipeCategory implements IRecipeCategory<NightmareFo
     public static void addCategory(mezz.jei.api.registration.IRecipeCategoryRegistration registration) {
         registration.addRecipeCategories(new NightmareForgeRecipeCategory(
                 registration.getJeiHelpers().getGuiHelper()));
+    }
+
+    private static final class IngredientCountOverlay implements IDrawable {
+
+        private final int count;
+
+        private IngredientCountOverlay(int count) {
+            this.count = count;
+        }
+
+        @Override
+        public int getWidth() {
+            return 16;
+        }
+
+        @Override
+        public int getHeight() {
+            return 16;
+        }
+
+        @Override
+        public void draw(GuiGraphics graphics, int x, int y) {
+            String text = Integer.toString(this.count);
+            Font font = Minecraft.getInstance().font;
+            // Same coordinates and shadow as GuiGraphics#renderItemDecorations.
+            graphics.drawString(font, text, x + 17 - font.width(text), y + 9, 0xFFFFFF, true);
+        }
     }
 }
