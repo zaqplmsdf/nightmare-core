@@ -8,6 +8,7 @@ public final class CurioSlots {
 
     public static final String NIGHTMARE = "nightmare";
     public static final String BLESSING = "blessing";
+    public static final String CHARM = "charm";
 
     private CurioSlots() {
     }

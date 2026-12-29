@@ -1,12 +1,14 @@
 package com.nightmarecore.util;
 
 import com.nightmarecore.CurioSlots;
+import com.nightmarecore.CurseType;
 import com.nightmarecore.registry.ModItems;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 public final class CurioUtil {
 
@@ -65,6 +67,32 @@ public final class CurioUtil {
                             return false;
                         })
                         .orElse(false))
+                .orElse(false);
+    }
+
+    /**
+     * Developer debug suppression: scans only the charm and blessing slots.
+     * The configured mask belongs to each fruit stack; multiple equipped fruits
+     * combine their selections (logical OR).
+     */
+    public static boolean hasFinalFruitSuppression(LivingEntity entity, CurseType curse) {
+        return CuriosApi.getCuriosInventory(entity)
+                .map(handler -> slotSuppressesFruit(handler, CurioSlots.CHARM, curse)
+                        || slotSuppressesFruit(handler, CurioSlots.BLESSING, curse))
+                .orElse(false);
+    }
+
+    private static boolean slotSuppressesFruit(ICuriosItemHandler handler, String slot,
+                                                CurseType curse) {
+        return handler.getStacksHandler(slot)
+                .map(stacks -> {
+                    for (int i = 0; i < stacks.getSlots(); i++) {
+                        if (FinalFruitUtil.isSuppressing(stacks.getStacks().getStackInSlot(i), curse)) {
+                            return true;
+                        }
+                    }
+                    return false;
+                })
                 .orElse(false);
     }
 

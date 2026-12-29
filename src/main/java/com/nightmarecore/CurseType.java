@@ -10,8 +10,9 @@ import com.nightmarecore.util.CurioUtil;
 
 /**
  * The seven curses and the blessing that suppresses each one. Only three
- * blessing slots exist, so the player must choose which three curses to keep
- * suppressed.
+ * blessing slots exist, so regular gameplay allows suppressing at most three.
+ * The developer-only Fruit of the End can additionally suppress any selected
+ * subset (all seven by default) while worn in a charm or blessing slot.
  */
 public enum CurseType {
 
@@ -44,7 +45,8 @@ public enum CurseType {
     }
 
     public boolean isSuppressed(Player player) {
-        return CurioUtil.hasBlessing(player, this.blessing.get());
+        return CurioUtil.hasBlessing(player, this.blessing.get())
+                || CurioUtil.hasFinalFruitSuppression(player, this);
     }
 
     public static Optional<CurseType> byBlessing(Item item) {

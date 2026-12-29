@@ -20,6 +20,7 @@ public final class ModCreativeTabs {
                     .icon(() -> new ItemStack(ModItems.NIGHTMARE_CORE.get()))
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.NIGHTMARE_CORE.get());
+                        output.accept(ModItems.FINAL_FRUIT.get());
                         output.accept(ModBlocks.NIGHTMARE_FORGE_ITEM.get());
                         output.accept(ModItems.NIGHTMARE_FRAGMENT.get());
                         output.accept(ModItems.NIGHTMARE_MATTER.get());

@@ -1,6 +1,6 @@
 """Generate the small pixel-art set used by Nightmare Core.
 
-The four supplied source images are copied unchanged. The remaining item icons
+The supplied source images are copied unchanged. The remaining item icons
 are hand-built 16x16 pixel art so the new items match the pack's dark palette.
 Run from the project root:
 
@@ -535,6 +535,7 @@ def main():
     for source, target in [
         ("item_core.png", ITEM_DIR / "nightmare_core.png"),
         ("item_fragment.png", ITEM_DIR / "nightmare_fragment.png"),
+        ("final_fruit.png", ITEM_DIR / "final_fruit.png"),
     ]:
         img = Image.open(SRC / source).convert("RGBA")
         if img.size != (16, 16):
@@ -553,7 +554,7 @@ def main():
     for name, factory in ICONS.items():
         factory().save(ITEM_DIR / f"{name}.png", optimize=True)
 
-    for name in ["nightmare_core", "nightmare_fragment", *ICONS.keys()]:
+    for name in ["nightmare_core", "nightmare_fragment", "final_fruit", *ICONS.keys()]:
         model = (
             '{\n'
             '  "parent": "minecraft:item/generated",\n'

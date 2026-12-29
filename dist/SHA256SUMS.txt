@@ -1,1 +1,1 @@
-14aa5d805bc7bf3b38390fdae73b969fb12012244f8ff3d33f242bd3c0638da2  nightmare_core-1.20.1-1.0.2.jar
+dfa969859de45cf6729bb7758297ede33849fadbf1b9e7cd12206c4e5bec53f8  nightmare_core-1.20.1-1.0.3.jar

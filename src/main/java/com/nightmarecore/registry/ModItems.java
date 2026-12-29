@@ -8,6 +8,7 @@ import com.nightmarecore.item.DreamAnchorItem;
 import com.nightmarecore.item.DreamhunterEyeItem;
 import com.nightmarecore.item.EmberBladeItem;
 import com.nightmarecore.item.FateDiceItem;
+import com.nightmarecore.item.FinalFruitItem;
 import com.nightmarecore.item.NightmareCoreItem;
 import com.nightmarecore.item.NightmareFragmentItem;
 import com.nightmarecore.item.NightmareMaterialItem;
@@ -133,6 +134,9 @@ public final class ModItems {
     public static final RegistryObject<Item> HOLLOW_NIGHTMARE_SPAWN_EGG = register("hollow_nightmare_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.HOLLOW_NIGHTMARE, 0x4A4A50, 0xB8B8C0,
                     new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON)));
+    // Append new items here to keep existing numeric registry IDs stable.
+    public static final RegistryObject<Item> FINAL_FRUIT = register("final_fruit",
+            () -> new FinalFruitItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
 
     private static RegistryObject<Item> blessing(String id) {
         return register(id, () -> new BlessingItem(id,

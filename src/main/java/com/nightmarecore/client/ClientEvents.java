@@ -31,6 +31,7 @@ public final class ClientEvents {
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenuTypes.NIGHTMARE_FORGE.get(), NightmareForgeScreen::new);
+            MenuScreens.register(ModMenuTypes.FINAL_FRUIT.get(), FinalFruitScreen::new);
             // The Nightmare Altar model (converted from 梦魇祭坛.bbmodel) uses
             // a cut-out 64x64 texture, so it must not use the opaque solid layer.
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.NIGHTMARE_FORGE.get(), RenderType.cutout());

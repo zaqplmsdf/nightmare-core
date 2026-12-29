@@ -1,6 +1,7 @@
 package com.nightmarecore.registry;
 
 import com.nightmarecore.NightmareCore;
+import com.nightmarecore.menu.FinalFruitMenu;
 import com.nightmarecore.menu.NightmareForgeMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
@@ -16,6 +17,8 @@ public final class ModMenuTypes {
 
     public static final RegistryObject<MenuType<NightmareForgeMenu>> NIGHTMARE_FORGE =
             MENUS.register("nightmare_forge", () -> IForgeMenuType.create(NightmareForgeMenu::new));
+    public static final RegistryObject<MenuType<FinalFruitMenu>> FINAL_FRUIT =
+            MENUS.register("final_fruit", () -> IForgeMenuType.create(FinalFruitMenu::new));
 
     public static void register(IEventBus bus) {
         MENUS.register(bus);
