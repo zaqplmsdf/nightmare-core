@@ -3,9 +3,9 @@ package com.nightmarecore.block;
 import com.nightmarecore.menu.NightmareForgeMenu;
 import com.nightmarecore.registry.ModBlockEntities;
 import com.nightmarecore.registry.ModBlocks;
-import com.nightmarecore.registry.ModRecipes;
+import com.nightmarecore.recipe.ForgeRecipeCandidates;
 import com.nightmarecore.recipe.NightmareForgeRecipe;
-import java.util.Optional;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -37,11 +37,15 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     public static final int MAX_STORED_FUEL = 640;
     /** One Nightmare Matter is worth this much stored Nightmare Value. */
     public static final int NIGHTMARE_VALUE_PER_MATTER = 10;
+    /** Progress, forge time, stored fuel, candidate count, selected candidate index. */
+    public static final int DATA_COUNT = 5;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int progress;
     private int forgeTime = NightmareForgeRecipe.DEFAULT_FORGE_TIME;
-    private String activeRecipeId = "";
+    private String selectedRecipeId = "";
+    private int candidateCount;
+    private int selectedCandidateIndex = -1;
     private int storedFuel;
     private final LazyOptional<IItemHandler> itemHandler = LazyOptional.of(() -> new InvWrapper(this));
 
@@ -59,53 +63,109 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         // older save) are converted as soon as there is room again.
         this.absorbFuelFromSlot();
 
-        Optional<NightmareForgeRecipe> found = level.getRecipeManager()
-                .getRecipeFor(ModRecipes.FORGING_TYPE.get(), this, level);
-        if (found.isEmpty()) {
-            this.resetProgress();
-            return;
+        List<NightmareForgeRecipe> candidates = ForgeRecipeCandidates.find(level, this);
+        int newCandidateCount = candidates.size();
+        boolean changed = false;
+        if (this.candidateCount != newCandidateCount) {
+            this.candidateCount = newCandidateCount;
+            changed = true;
         }
 
-        NightmareForgeRecipe recipe = found.get();
-        if (!canOutput(recipe.getResult()) || !hasFuel(recipe.getFragmentCost())) {
-            this.resetProgress();
-            return;
-        }
-
-        String recipeId = recipe.getId().toString();
-        if (!recipeId.equals(this.activeRecipeId)) {
-            // Saves from 1.0.0 and earlier have progress but no ActiveRecipe tag. Preserve that
-            // in-flight progress once; any later recipe switch starts from zero.
-            boolean resumingLegacyProgress = this.activeRecipeId.isEmpty() && this.progress > 0;
-            this.activeRecipeId = recipeId;
-            if (!resumingLegacyProgress) {
-                this.progress = 0;
+        int selectedIndex = ForgeRecipeCandidates.indexOf(candidates, this.selectedRecipeId);
+        if (selectedIndex < 0) {
+            if (candidates.size() == 1) {
+                // Unambiguous input keeps the old automatic behavior.
+                this.selectedRecipeId = candidates.get(0).getId().toString();
+                selectedIndex = 0;
+                changed = true;
+                changed |= this.resetProgress();
+            } else {
+                // Multiple matching recipes wait for an explicit product choice.
+                changed |= this.clearSelection();
+                changed |= this.resetProgress();
+                if (this.selectedCandidateIndex != -1) {
+                    this.selectedCandidateIndex = -1;
+                    changed = true;
+                }
+                if (changed) {
+                    this.setChanged();
+                }
+                return;
             }
         }
-        this.forgeTime = recipe.getForgeTime();
+        if (this.selectedCandidateIndex != selectedIndex) {
+            this.selectedCandidateIndex = selectedIndex;
+            changed = true;
+        }
+
+        NightmareForgeRecipe recipe = candidates.get(selectedIndex);
+        int selectedForgeTime = recipe.getForgeTime();
+        if (this.forgeTime != selectedForgeTime) {
+            this.forgeTime = selectedForgeTime;
+            changed = true;
+        }
+        if (!canOutput(recipe.getResult()) || !hasFuel(recipe.getFragmentCost())) {
+            changed |= this.resetProgress();
+            if (changed) {
+                this.setChanged();
+            }
+            return;
+        }
 
         this.progress++;
         if (this.progress >= this.forgeTime) {
             this.progress = 0;
-            this.activeRecipeId = "";
             this.craft(recipe);
         }
         this.setChanged();
     }
 
-    private void resetProgress() {
-        boolean changed = false;
-        if (this.progress != 0) {
-            this.progress = 0;
-            changed = true;
+    /** Resets only progress; the selected product is kept. */
+    private boolean resetProgress() {
+        if (this.progress == 0) {
+            return false;
         }
-        if (!this.activeRecipeId.isEmpty()) {
-            this.activeRecipeId = "";
-            changed = true;
+        this.progress = 0;
+        return true;
+    }
+
+    private boolean clearSelection() {
+        if (this.selectedRecipeId.isEmpty()) {
+            return false;
         }
-        if (changed) {
-            this.setChanged();
+        this.selectedRecipeId = "";
+        return true;
+    }
+
+    /**
+     * Cycles the selected product among all currently matching recipes. Called
+     * only by an open server-side menu; switching always restarts the forge.
+     */
+    public boolean cycleProduct(boolean next) {
+        Level level = this.level;
+        if (level == null || level.isClientSide) {
+            return false;
         }
+        List<NightmareForgeRecipe> candidates = ForgeRecipeCandidates.find(level, this);
+        if (candidates.size() <= 1) {
+            return false;
+        }
+        int current = ForgeRecipeCandidates.indexOf(candidates, this.selectedRecipeId);
+        int target;
+        if (current < 0) {
+            target = next ? 0 : candidates.size() - 1;
+        } else {
+            target = Math.floorMod(current + (next ? 1 : -1), candidates.size());
+        }
+
+        NightmareForgeRecipe recipe = candidates.get(target);
+        this.selectedRecipeId = recipe.getId().toString();
+        this.candidateCount = candidates.size();
+        this.selectedCandidateIndex = target;
+        this.forgeTime = recipe.getForgeTime();
+        this.progress = 0;
+        this.setChanged();
+        return true;
     }
 
     private boolean hasFuel(int cost) {
@@ -207,7 +267,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
 
     @Override
     public int getCount() {
-        return 3;
+        return DATA_COUNT;
     }
 
     @Override
@@ -221,6 +281,12 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         if (index == 2) {
             return this.storedFuel;
         }
+        if (index == 3) {
+            return this.candidateCount;
+        }
+        if (index == 4) {
+            return this.selectedCandidateIndex;
+        }
         return 0;
     }
 
@@ -233,6 +299,10 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
                     Math.min(NightmareForgeRecipe.MAX_FORGE_TIME, value));
         } else if (index == 2) {
             this.storedFuel = Math.max(0, Math.min(MAX_STORED_FUEL, value));
+        } else if (index == 3) {
+            this.candidateCount = Math.max(0, value);
+        } else if (index == 4) {
+            this.selectedCandidateIndex = Math.max(-1, value);
         }
     }
 
@@ -255,6 +325,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     public ItemStack removeItem(int slot, int amount) {
         ItemStack stack = ContainerHelper.removeItem(this.items, slot, amount);
         if (!stack.isEmpty()) {
+            this.resetProgressOnInputMutation(slot);
             this.setChanged();
         }
         return stack;
@@ -274,7 +345,15 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         if (slot == FUEL_SLOT && this.level != null && !this.level.isClientSide) {
             this.absorbFuelFromSlot();
         }
+        this.resetProgressOnInputMutation(slot);
         this.setChanged();
+    }
+
+    private void resetProgressOnInputMutation(int slot) {
+        if (slot >= INPUT_START && slot < INPUT_START + INPUT_COUNT
+                && this.level != null && !this.level.isClientSide) {
+            this.resetProgress();
+        }
     }
 
     @Override
@@ -290,6 +369,10 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     public void clearContent() {
         this.items.clear();
         this.storedFuel = 0;
+        this.progress = 0;
+        this.selectedRecipeId = "";
+        this.candidateCount = 0;
+        this.selectedCandidateIndex = -1;
         this.setChanged();
     }
 
@@ -316,7 +399,9 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         ContainerHelper.saveAllItems(tag, this.items);
         tag.putInt("Progress", this.progress);
         tag.putInt("ForgeTime", this.forgeTime);
-        tag.putString("ActiveRecipe", this.activeRecipeId);
+        tag.putString("SelectedRecipe", this.selectedRecipeId);
+        // Kept for worlds that may later be opened by an older 1.0.x build.
+        tag.putString("ActiveRecipe", this.selectedRecipeId);
         tag.putInt("StoredFuel", this.storedFuel);
     }
 
@@ -330,7 +415,12 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
                 ? Math.max(NightmareForgeRecipe.MIN_FORGE_TIME,
                         Math.min(NightmareForgeRecipe.MAX_FORGE_TIME, tag.getInt("ForgeTime")))
                 : NightmareForgeRecipe.DEFAULT_FORGE_TIME;
-        this.activeRecipeId = tag.getString("ActiveRecipe");
+        this.selectedRecipeId = tag.getString("SelectedRecipe");
+        if (this.selectedRecipeId.isEmpty()) {
+            this.selectedRecipeId = tag.getString("ActiveRecipe");
+        }
+        this.candidateCount = 0;
+        this.selectedCandidateIndex = -1;
         this.storedFuel = Math.max(0, Math.min(MAX_STORED_FUEL, tag.getInt("StoredFuel")));
     }
 
@@ -350,6 +440,10 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
             }
         }
         this.items.clear();
+        this.progress = 0;
+        this.selectedRecipeId = "";
+        this.candidateCount = 0;
+        this.selectedCandidateIndex = -1;
         int fuel = this.storedFuel;
         this.storedFuel = 0;
         // When the altar is broken, stored Nightmare Value is returned as
@@ -375,6 +469,18 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
 
     public int getStoredFuel() {
         return this.storedFuel;
+    }
+
+    public String getSelectedRecipeId() {
+        return this.selectedRecipeId;
+    }
+
+    public int getCandidateCount() {
+        return this.candidateCount;
+    }
+
+    public int getSelectedCandidateIndex() {
+        return this.selectedCandidateIndex;
     }
 
     public Component getDisplayName() {

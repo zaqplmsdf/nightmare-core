@@ -16,27 +16,32 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class NightmareForgeMenu extends AbstractContainerMenu {
 
+    public static final int PREVIOUS_PRODUCT_BUTTON = 0;
+    public static final int NEXT_PRODUCT_BUTTON = 1;
     private static final int PLAYER_SLOTS = 36;
     private final Container container;
     private final ContainerData data;
+    private final NightmareForgeBlockEntity forge;
 
     public NightmareForgeMenu(int id, Inventory inventory, FriendlyByteBuf buf) {
         this(id, inventory, resolve(inventory, buf.readBlockPos()));
     }
 
     private NightmareForgeMenu(int id, Inventory inventory, ClientHolder holder) {
-        this(id, inventory, holder.container, holder.data);
+        this(id, inventory, holder.container, holder.data, holder.forge);
     }
 
     public NightmareForgeMenu(int id, Inventory inventory,
                               NightmareForgeBlockEntity forge, ContainerData data) {
-        this(id, inventory, (Container) forge, data);
+        this(id, inventory, (Container) forge, data, forge);
     }
 
-    private NightmareForgeMenu(int id, Inventory inventory, Container container, ContainerData data) {
+    private NightmareForgeMenu(int id, Inventory inventory, Container container, ContainerData data,
+                               NightmareForgeBlockEntity forge) {
         super(ModMenuTypes.NIGHTMARE_FORGE.get(), id);
         this.container = container;
         this.data = data;
+        this.forge = forge;
 
         this.addSlot(new Slot(container, NightmareForgeBlockEntity.FUEL_SLOT, 8, 53) {
             @Override
@@ -75,10 +80,10 @@ public class NightmareForgeMenu extends AbstractContainerMenu {
     private static ClientHolder resolve(Inventory inventory, net.minecraft.core.BlockPos pos) {
         BlockEntity blockEntity = inventory.player.level().getBlockEntity(pos);
         if (blockEntity instanceof NightmareForgeBlockEntity forge) {
-            return new ClientHolder(forge, forge);
+            return new ClientHolder(forge, forge, forge);
         }
         return new ClientHolder(new SimpleContainer(NightmareForgeBlockEntity.SLOT_COUNT),
-                new SimpleContainerData(3));
+                new SimpleContainerData(NightmareForgeBlockEntity.DATA_COUNT), null);
     }
 
     public int getProgress() {
@@ -95,6 +100,29 @@ public class NightmareForgeMenu extends AbstractContainerMenu {
 
     public int getMaxStoredFuel() {
         return NightmareForgeBlockEntity.MAX_STORED_FUEL;
+    }
+
+    public int getCandidateCount() {
+        return Math.max(0, this.data.get(3));
+    }
+
+    public int getSelectedCandidateIndex() {
+        return this.data.get(4);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (this.forge == null
+                || id < PREVIOUS_PRODUCT_BUTTON
+                || id > NEXT_PRODUCT_BUTTON
+                || !this.stillValid(player)) {
+            return false;
+        }
+        boolean changed = this.forge.cycleProduct(id == NEXT_PRODUCT_BUTTON);
+        if (changed) {
+            this.broadcastChanges();
+        }
+        return changed;
     }
 
     @Override
@@ -147,6 +175,7 @@ public class NightmareForgeMenu extends AbstractContainerMenu {
         return this.container.stillValid(player);
     }
 
-    private record ClientHolder(Container container, ContainerData data) {
+    private record ClientHolder(Container container, ContainerData data,
+                                NightmareForgeBlockEntity forge) {
     }
 }
