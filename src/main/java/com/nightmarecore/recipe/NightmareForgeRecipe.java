@@ -124,7 +124,10 @@ public class NightmareForgeRecipe implements Recipe<Container> {
     /**
      * Returns the required consumption count for every forge input slot, or {@code null} if this
      * recipe does not match. Matching is a bipartite assignment between recipe ingredients and the
-     * non-empty input slots, considering both the ingredient and each slot's stack count.
+     * non-empty input slots, considering both the ingredient and each slot's stack count. Extra
+     * occupied slots are allowed and are left untouched: a recipe matches whenever the grid
+     * contains enough items to satisfy its own ingredient list, even when it also contains items
+     * intended for another recipe.
      */
     public int[] matchInputCounts(Container container) {
         int inputCount = 0;
@@ -133,7 +136,7 @@ public class NightmareForgeRecipe implements Recipe<Container> {
                 inputCount++;
             }
         }
-        if (inputCount != this.ingredients.size()) {
+        if (this.ingredients.isEmpty() || inputCount < this.ingredients.size()) {
             return null;
         }
         int[] slotToIngredient = new int[NightmareForgeBlockEntity.INPUT_COUNT];
