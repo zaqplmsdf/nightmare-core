@@ -312,12 +312,12 @@
   "gui.nightmare_core.final_fruit.suppress_all": "Suppress All",
   "gui.nightmare_core.final_fruit.clear_all": "Clear All",
   "gui.nightmare_core.final_fruit.done": "Done",
-  "gui.nightmare_core.forge.previous_product": "Select previous product (switching resets progress)",
-  "gui.nightmare_core.forge.next_product": "Select next product (switching resets progress)",
-  "gui.nightmare_core.forge.choose_product_short": "Pick",
+  "gui.nightmare_core.forge.previous_product": "Previous product (click the product again to start)",
+  "gui.nightmare_core.forge.next_product": "Next product (click the product again to start)",
+  "gui.nightmare_core.forge.click_product_to_start": "Click the product to start",
   "gui.nightmare_core.forge.selected_product": "Selected product: %s",
   "gui.nightmare_core.forge.candidate_product": "Candidate product: %s",
   "gui.nightmare_core.forge.product_stats": "Costs %s Nightmare Value · %s ticks",
-  "gui.nightmare_core.forge.unselected_hint": "Use the arrows to choose a product; forging starts after selection.",
-  "gui.nightmare_core.forge.change_hint": "Changing the product resets current forging progress."
+  "gui.nightmare_core.forge.start_hint": "Click the product to start forging; the arrows only switch candidates.",
+  "gui.nightmare_core.forge.change_hint": "Switching resets progress; click the product again to start."
 }

@@ -18,6 +18,7 @@ public class NightmareForgeMenu extends AbstractContainerMenu {
 
     public static final int PREVIOUS_PRODUCT_BUTTON = 0;
     public static final int NEXT_PRODUCT_BUTTON = 1;
+    public static final int START_PRODUCT_BUTTON = 2;
     private static final int PLAYER_SLOTS = 36;
     private final Container container;
     private final ContainerData data;
@@ -110,15 +111,24 @@ public class NightmareForgeMenu extends AbstractContainerMenu {
         return this.data.get(4);
     }
 
+    public boolean isForgeArmed() {
+        return this.data.get(5) != 0;
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (this.forge == null
                 || id < PREVIOUS_PRODUCT_BUTTON
-                || id > NEXT_PRODUCT_BUTTON
+                || id > START_PRODUCT_BUTTON
                 || !this.stillValid(player)) {
             return false;
         }
-        boolean changed = this.forge.cycleProduct(id == NEXT_PRODUCT_BUTTON);
+        boolean changed;
+        if (id == START_PRODUCT_BUTTON) {
+            changed = this.forge.startSelectedProduct();
+        } else {
+            changed = this.forge.cycleProduct(id == NEXT_PRODUCT_BUTTON);
+        }
         if (changed) {
             this.broadcastChanges();
         }

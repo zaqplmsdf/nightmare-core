@@ -88,6 +88,28 @@ public class NightmareForgeScreen extends AbstractContainerScreen<NightmareForge
         }
     }
 
+    private void startProduct() {
+        if (this.minecraft != null && this.minecraft.gameMode != null) {
+            this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId,
+                    NightmareForgeMenu.START_PRODUCT_BUTTON);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // The output slot is empty while a preview is shown. Clicking that
+        // preview is the explicit confirmation that starts forging.
+        if (button == 0
+                && !this.menu.isForgeArmed()
+                && this.menu.getSlot(NightmareForgeBlockEntity.OUTPUT_SLOT).getItem().isEmpty()
+                && this.previewRecipe() != null
+                && this.getSlotUnderMouse() == this.menu.getSlot(NightmareForgeBlockEntity.OUTPUT_SLOT)) {
+            this.startProduct();
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
     @Override
     protected void containerTick() {
         super.containerTick();
@@ -129,7 +151,7 @@ public class NightmareForgeScreen extends AbstractContainerScreen<NightmareForge
         if (selected >= 0) {
             return selected < serverCount ? this.candidateRecipes.get(selected) : null;
         }
-        return serverCount > 1 ? this.candidateRecipes.get(0) : null;
+        return this.candidateRecipes.get(0);
     }
 
     @Override
@@ -160,7 +182,7 @@ public class NightmareForgeScreen extends AbstractContainerScreen<NightmareForge
                 int x = this.leftPos + PRODUCT_OUTPUT_X;
                 int y = this.topPos + PRODUCT_OUTPUT_Y;
                 graphics.renderItem(stack, x, y);
-                if (this.menu.getSelectedCandidateIndex() < 0) {
+                if (!this.menu.isForgeArmed()) {
                     graphics.fill(x, y, x + 16, y + 16, 0x66000000);
                 }
                 graphics.renderItemDecorations(this.font, stack, x, y);
@@ -177,12 +199,18 @@ public class NightmareForgeScreen extends AbstractContainerScreen<NightmareForge
         graphics.drawCenteredString(this.font,
                 this.menu.getStoredFuel() + "/" + this.menu.getMaxStoredFuel(),
                 VALUE_CENTER_X, 36, 0xFFD966);
+        if (!this.menu.isForgeArmed()
+                && this.menu.getSlot(NightmareForgeBlockEntity.OUTPUT_SLOT).getItem().isEmpty()
+                && this.previewRecipe() != null) {
+            graphics.drawCenteredString(this.font,
+                    Component.translatable("gui.nightmare_core.forge.click_product_to_start"),
+                    this.imageWidth / 2, 4, 0xFFD966);
+        }
         int candidateCount = this.menu.getCandidateCount();
         if (candidateCount > 1) {
             int selected = this.menu.getSelectedCandidateIndex();
-            Component page = selected >= 0 && selected < candidateCount
-                    ? Component.literal((selected + 1) + "/" + candidateCount)
-                    : Component.translatable("gui.nightmare_core.forge.choose_product_short");
+            int shown = selected >= 0 && selected < candidateCount ? selected + 1 : 1;
+            Component page = Component.literal(shown + "/" + candidateCount);
             graphics.drawCenteredString(this.font, page,
                     PRODUCT_LABEL_CENTER_X, PRODUCT_ROW_Y + 4, 0xFFD966);
         }
@@ -212,16 +240,16 @@ public class NightmareForgeScreen extends AbstractContainerScreen<NightmareForge
         if (preview == null) {
             return;
         }
-        boolean selected = this.menu.getSelectedCandidateIndex() >= 0;
+        boolean armed = this.menu.isForgeArmed();
         List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable(selected
+        lines.add(Component.translatable(armed
                         ? "gui.nightmare_core.forge.selected_product"
                         : "gui.nightmare_core.forge.candidate_product",
                         preview.getResult().getHoverName()).withStyle(ChatFormatting.GOLD));
         lines.add(Component.translatable("gui.nightmare_core.forge.product_stats",
                 preview.getFragmentCost(), preview.getForgeTime()).withStyle(ChatFormatting.GRAY));
-        if (!selected) {
-            lines.add(Component.translatable("gui.nightmare_core.forge.unselected_hint")
+        if (!armed) {
+            lines.add(Component.translatable("gui.nightmare_core.forge.start_hint")
                     .withStyle(ChatFormatting.YELLOW));
         } else if (this.menu.getCandidateCount() > 1) {
             lines.add(Component.translatable("gui.nightmare_core.forge.change_hint")

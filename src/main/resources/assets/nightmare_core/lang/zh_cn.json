@@ -312,12 +312,12 @@
   "gui.nightmare_core.final_fruit.suppress_all": "全部压制",
   "gui.nightmare_core.final_fruit.clear_all": "全部解除",
   "gui.nightmare_core.final_fruit.done": "完成",
-  "gui.nightmare_core.forge.previous_product": "选择上一产物（切换会重置进度）",
-  "gui.nightmare_core.forge.next_product": "选择下一产物（切换会重置进度）",
-  "gui.nightmare_core.forge.choose_product_short": "选择",
+  "gui.nightmare_core.forge.previous_product": "上一产物（切换后需重新点击产物开始）",
+  "gui.nightmare_core.forge.next_product": "下一产物（切换后需重新点击产物开始）",
+  "gui.nightmare_core.forge.click_product_to_start": "点击产物开始锻造",
   "gui.nightmare_core.forge.selected_product": "当前产物：%s",
   "gui.nightmare_core.forge.candidate_product": "候选产物：%s",
   "gui.nightmare_core.forge.product_stats": "需要梦魇值 %s · 锻造 %s 刻",
-  "gui.nightmare_core.forge.unselected_hint": "使用左右箭头选择产物，选中后才会开始锻造。",
-  "gui.nightmare_core.forge.change_hint": "切换产物会重置当前锻造进度。"
+  "gui.nightmare_core.forge.start_hint": "点击产物开始锻造；左右箭头只切换候选产物。",
+  "gui.nightmare_core.forge.change_hint": "切换产物会重置当前进度，并需再次点击产物开始。"
 }

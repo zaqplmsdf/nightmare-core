@@ -37,8 +37,8 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     public static final int MAX_STORED_FUEL = 640;
     /** One Nightmare Matter is worth this much stored Nightmare Value. */
     public static final int NIGHTMARE_VALUE_PER_MATTER = 10;
-    /** Progress, forge time, stored fuel, candidate count, selected candidate index. */
-    public static final int DATA_COUNT = 5;
+    /** Progress, forge time, stored fuel, candidate count, selected candidate index, armed. */
+    public static final int DATA_COUNT = 6;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private int progress;
@@ -46,6 +46,8 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
     private String selectedRecipeId = "";
     private int candidateCount;
     private int selectedCandidateIndex = -1;
+    private boolean armed;
+    private boolean internalInputConsumption;
     private int storedFuel;
     private final LazyOptional<IItemHandler> itemHandler = LazyOptional.of(() -> new InvWrapper(this));
 
@@ -73,15 +75,9 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
 
         int selectedIndex = ForgeRecipeCandidates.indexOf(candidates, this.selectedRecipeId);
         if (selectedIndex < 0) {
-            if (candidates.size() == 1) {
-                // Unambiguous input keeps the old automatic behavior.
-                this.selectedRecipeId = candidates.get(0).getId().toString();
-                selectedIndex = 0;
-                changed = true;
-                changed |= this.resetProgress();
-            } else {
-                // Multiple matching recipes wait for an explicit product choice.
+            if (candidates.isEmpty()) {
                 changed |= this.clearSelection();
+                changed |= this.disarm();
                 changed |= this.resetProgress();
                 if (this.selectedCandidateIndex != -1) {
                     this.selectedCandidateIndex = -1;
@@ -91,6 +87,14 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
                     this.setChanged();
                 }
                 return;
+            } else {
+                // Preview the first matching recipe. It is only started after
+                // the player explicitly clicks the product slot.
+                this.selectedRecipeId = candidates.get(0).getId().toString();
+                selectedIndex = 0;
+                changed = true;
+                changed |= this.disarm();
+                changed |= this.resetProgress();
             }
         }
         if (this.selectedCandidateIndex != selectedIndex) {
@@ -103,6 +107,13 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         if (this.forgeTime != selectedForgeTime) {
             this.forgeTime = selectedForgeTime;
             changed = true;
+        }
+        if (!this.armed) {
+            changed |= this.resetProgress();
+            if (changed) {
+                this.setChanged();
+            }
+            return;
         }
         if (!canOutput(recipe.getResult()) || !hasFuel(recipe.getFragmentCost())) {
             changed |= this.resetProgress();
@@ -137,6 +148,14 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         return true;
     }
 
+    private boolean disarm() {
+        if (!this.armed) {
+            return false;
+        }
+        this.armed = false;
+        return true;
+    }
+
     /**
      * Cycles the selected product among all currently matching recipes. Called
      * only by an open server-side menu; switching always restarts the forge.
@@ -164,6 +183,35 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         this.selectedCandidateIndex = target;
         this.forgeTime = recipe.getForgeTime();
         this.progress = 0;
+        this.armed = false;
+        this.setChanged();
+        return true;
+    }
+
+    /**
+     * Explicitly arms the currently previewed product. Progress only advances
+     * after this succeeds, and the state is kept while a run has materials.
+     */
+    public boolean startSelectedProduct() {
+        Level level = this.level;
+        if (level == null || level.isClientSide || this.armed) {
+            return false;
+        }
+        List<NightmareForgeRecipe> candidates = ForgeRecipeCandidates.find(level, this);
+        if (candidates.isEmpty()) {
+            return false;
+        }
+        int index = ForgeRecipeCandidates.indexOf(candidates, this.selectedRecipeId);
+        if (index < 0) {
+            index = 0;
+            this.selectedRecipeId = candidates.get(0).getId().toString();
+        }
+        NightmareForgeRecipe recipe = candidates.get(index);
+        this.candidateCount = candidates.size();
+        this.selectedCandidateIndex = index;
+        this.forgeTime = recipe.getForgeTime();
+        this.progress = 0;
+        this.armed = true;
         this.setChanged();
         return true;
     }
@@ -236,14 +284,21 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
             return;
         }
         for (int offset = 0; offset < INPUT_COUNT; offset++) {
-            int required = requiredCounts[offset];
-            if (required <= 0) {
-                continue;
-            }
-            int slot = INPUT_START + offset;
-            ItemStack stack = this.getItem(slot);
-            if (!stack.isEmpty()) {
-                this.removeItem(slot, Math.min(required, stack.getCount()));
+            // Consumption is part of the ongoing run and must not disarm it.
+            // Player/hopper input changes outside craft() do disarm it.
+            this.internalInputConsumption = true;
+            try {
+                int required = requiredCounts[offset];
+                if (required <= 0) {
+                    continue;
+                }
+                int slot = INPUT_START + offset;
+                ItemStack stack = this.getItem(slot);
+                if (!stack.isEmpty()) {
+                    this.removeItem(slot, Math.min(required, stack.getCount()));
+                }
+            } finally {
+                this.internalInputConsumption = false;
             }
         }
 
@@ -287,6 +342,9 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         if (index == 4) {
             return this.selectedCandidateIndex;
         }
+        if (index == 5) {
+            return this.armed ? 1 : 0;
+        }
         return 0;
     }
 
@@ -303,6 +361,8 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
             this.candidateCount = Math.max(0, value);
         } else if (index == 4) {
             this.selectedCandidateIndex = Math.max(-1, value);
+        } else if (index == 5) {
+            this.armed = value != 0;
         }
     }
 
@@ -333,7 +393,11 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
 
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
-        return ContainerHelper.takeItem(this.items, slot);
+        ItemStack stack = ContainerHelper.takeItem(this.items, slot);
+        if (!stack.isEmpty()) {
+            this.resetProgressOnInputMutation(slot);
+        }
+        return stack;
     }
 
     @Override
@@ -351,8 +415,10 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
 
     private void resetProgressOnInputMutation(int slot) {
         if (slot >= INPUT_START && slot < INPUT_START + INPUT_COUNT
+                && !this.internalInputConsumption
                 && this.level != null && !this.level.isClientSide) {
             this.resetProgress();
+            this.armed = false;
         }
     }
 
@@ -373,6 +439,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         this.selectedRecipeId = "";
         this.candidateCount = 0;
         this.selectedCandidateIndex = -1;
+        this.armed = false;
         this.setChanged();
     }
 
@@ -402,6 +469,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         tag.putString("SelectedRecipe", this.selectedRecipeId);
         // Kept for worlds that may later be opened by an older 1.0.x build.
         tag.putString("ActiveRecipe", this.selectedRecipeId);
+        tag.putBoolean("Armed", this.armed);
         tag.putInt("StoredFuel", this.storedFuel);
     }
 
@@ -421,6 +489,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         }
         this.candidateCount = 0;
         this.selectedCandidateIndex = -1;
+        this.armed = tag.getBoolean("Armed");
         this.storedFuel = Math.max(0, Math.min(MAX_STORED_FUEL, tag.getInt("StoredFuel")));
     }
 
@@ -444,6 +513,7 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
         this.selectedRecipeId = "";
         this.candidateCount = 0;
         this.selectedCandidateIndex = -1;
+        this.armed = false;
         int fuel = this.storedFuel;
         this.storedFuel = 0;
         // When the altar is broken, stored Nightmare Value is returned as
@@ -481,6 +551,10 @@ public class NightmareForgeBlockEntity extends BlockEntity implements Container,
 
     public int getSelectedCandidateIndex() {
         return this.selectedCandidateIndex;
+    }
+
+    public boolean isArmed() {
+        return this.armed;
     }
 
     public Component getDisplayName() {
